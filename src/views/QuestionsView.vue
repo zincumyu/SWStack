@@ -3,10 +3,6 @@
     <div class="content-grid">
       <div class="primary-column">
         <header class="page-heading">
-          <div class="eyebrow">
-            <span class="eyebrow-mark" aria-hidden="true" />
-            COMMUNITY Q&A
-          </div>
           <h1>所有问题</h1>
           <p>来自校园开发者的真实技术问题. 找到可以复用的思路, 也留下你的答案.</p>
         </header>

@@ -2,10 +2,6 @@
   <div class="page-container welcome-page">
     <section class="welcome-hero panel" aria-labelledby="welcome-title">
       <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          WELCOME TO SWSTACK
-        </div>
         <h1 id="welcome-title">
           把校园里的问题,<br />
           变成可以复用的知识.
@@ -41,7 +37,6 @@
     <section class="welcome-section" aria-labelledby="start-title">
       <div class="section-head">
         <div>
-          <div class="eyebrow">START HERE</div>
           <h2 id="start-title">三步开始</h2>
         </div>
         <p>不需要很厉害, 先把问题讲清楚.</p>
@@ -264,11 +259,12 @@ const statsNote = computed(() => {
 }
 
 .live-dot {
-  width: 5px;
-  height: 5px;
-  flex: 0 0 5px;
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
   border-radius: 50%;
   background: var(--accepted);
+  animation: live-pulse 2.4s ease-out infinite;
 }
 
 .welcome-section {
@@ -313,14 +309,24 @@ const statsNote = computed(() => {
   padding: 15px 16px 14px;
   color: var(--text);
   transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .step-card:hover {
   border-color: var(--brand-border);
   color: var(--text);
-  box-shadow: 0 1px 3px rgba(18, 24, 30, 0.06);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.step-link svg {
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.step-card:hover .step-link svg {
+  transform: translateX(3px);
 }
 
 .step-top {

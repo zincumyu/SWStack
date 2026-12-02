@@ -2,10 +2,6 @@
   <div class="page-container projects-page">
     <section class="projects-head" aria-labelledby="projects-title">
       <div class="projects-head-copy">
-        <div class="projects-eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          PROJECT SHOWCASE
-        </div>
         <h1 id="projects-title">项目展示</h1>
         <p>来自课程, 实验室与开源小组的真实项目. 看看别人在做什么, 也把你的项目带进来.</p>
       </div>

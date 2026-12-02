@@ -44,8 +44,6 @@
             {{ COLUMN_LEVEL_META[column.level].label }}
           </span>
           <span v-if="column.featured" class="featured-chip">编辑精选</span>
-          <span class="hero-rule" aria-hidden="true" />
-          <span class="hero-kicker-note">LEARNING PATH / RESOURCES</span>
         </div>
 
         <h1>{{ column.title }}</h1>

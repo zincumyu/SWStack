@@ -2,10 +2,6 @@
   <div class="page-container notifications-page">
     <header class="page-head">
       <div class="page-head-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          INBOX
-        </div>
         <h1>通知</h1>
         <p>项目审核结果, 专栏权限变化, 专栏下线与新回答都会集中在这里.</p>
         <span v-if="store.unread > 0" class="head-count" role="status">

@@ -83,8 +83,10 @@
           :title="themeStore.isDark ? '切换到浅色模式' : '切换到深色模式'"
           @click="themeStore.toggleTheme()"
         >
-          <Sun v-if="themeStore.isDark" :size="17" />
-          <Moon v-else :size="17" />
+          <Transition name="theme-icon" mode="out-in">
+            <Sun v-if="themeStore.isDark" key="sun" :size="17" />
+            <Moon v-else key="moon" :size="17" />
+          </Transition>
         </button>
 
         <RouterLink
@@ -149,94 +151,96 @@
             <ChevronDown :size="13" class="profile-chevron" :class="{ rotated: profileMenuOpen }" />
           </button>
 
-          <div v-if="profileMenuOpen" class="profile-dropdown" role="menu">
-            <div class="profile-dropdown-head">
-              <span class="dropdown-name">{{ sessionStore.user.name }}</span>
-              <span class="dropdown-handle">@{{ sessionStore.user.handle }}</span>
-              <span class="dropdown-role" :class="{ admin: sessionStore.isAdmin }">
-                {{ sessionStore.isAdmin ? '管理员' : '社区成员' }}
-              </span>
-            </div>
+          <Transition name="menu-pop">
+            <div v-if="profileMenuOpen" class="profile-dropdown" role="menu">
+              <div class="profile-dropdown-head">
+                <span class="dropdown-name">{{ sessionStore.user.name }}</span>
+                <span class="dropdown-handle">@{{ sessionStore.user.handle }}</span>
+                <span class="dropdown-role" :class="{ admin: sessionStore.isAdmin }">
+                  {{ sessionStore.isAdmin ? '管理员' : '社区成员' }}
+                </span>
+              </div>
 
-            <RouterLink
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'user-profile', params: { handle: sessionStore.user.handle } }"
-              @click="closeProfileMenu"
-            >
-              <UserRound :size="14" />
-              个人主页
-            </RouterLink>
-            <RouterLink
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'following' }"
-              @click="closeProfileMenu"
-            >
-              <Rss :size="14" />
-              关注动态
-            </RouterLink>
-            <RouterLink
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'bookmarks' }"
-              @click="closeProfileMenu"
-            >
-              <Bookmark :size="14" />
-              我的收藏
-            </RouterLink>
-            <RouterLink
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'my-projects' }"
-              @click="closeProfileMenu"
-            >
-              <FolderGit2 :size="14" />
-              我的项目
-            </RouterLink>
-            <RouterLink
-              v-if="sessionStore.canWriteColumns && !sessionStore.isAdmin"
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'my-columns' }"
-              @click="closeProfileMenu"
-            >
-              <BookOpen :size="14" />
-              我的专栏
-            </RouterLink>
-            <RouterLink
-              v-if="sessionStore.isAdmin"
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'admin-dashboard' }"
-              @click="closeProfileMenu"
-            >
-              <ShieldCheck :size="14" />
-              管理后台
-            </RouterLink>
-            <RouterLink
-              class="profile-menu-item"
-              role="menuitem"
-              :to="{ name: 'notifications' }"
-              @click="closeProfileMenu"
-            >
-              <Bell :size="14" />
-              通知
-              <span v-if="notificationStore.unread > 0" class="menu-unread" aria-hidden="true">
-                {{ notificationBadge }}
-              </span>
-            </RouterLink>
-            <div class="profile-menu-divider" role="separator" />
-            <button
-              class="profile-menu-item signout-button"
-              type="button"
-              role="menuitem"
-              @click="signOut"
-            >
-              <LogOut :size="14" />
-              退出登录
-            </button>
-          </div>
+              <RouterLink
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'user-profile', params: { handle: sessionStore.user.handle } }"
+                @click="closeProfileMenu"
+              >
+                <UserRound :size="14" />
+                个人主页
+              </RouterLink>
+              <RouterLink
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'following' }"
+                @click="closeProfileMenu"
+              >
+                <Rss :size="14" />
+                关注动态
+              </RouterLink>
+              <RouterLink
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'bookmarks' }"
+                @click="closeProfileMenu"
+              >
+                <Bookmark :size="14" />
+                我的收藏
+              </RouterLink>
+              <RouterLink
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'my-projects' }"
+                @click="closeProfileMenu"
+              >
+                <FolderGit2 :size="14" />
+                我的项目
+              </RouterLink>
+              <RouterLink
+                v-if="sessionStore.canWriteColumns && !sessionStore.isAdmin"
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'my-columns' }"
+                @click="closeProfileMenu"
+              >
+                <BookOpen :size="14" />
+                我的专栏
+              </RouterLink>
+              <RouterLink
+                v-if="sessionStore.isAdmin"
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'admin-dashboard' }"
+                @click="closeProfileMenu"
+              >
+                <ShieldCheck :size="14" />
+                管理后台
+              </RouterLink>
+              <RouterLink
+                class="profile-menu-item"
+                role="menuitem"
+                :to="{ name: 'notifications' }"
+                @click="closeProfileMenu"
+              >
+                <Bell :size="14" />
+                通知
+                <span v-if="notificationStore.unread > 0" class="menu-unread" aria-hidden="true">
+                  {{ notificationBadge }}
+                </span>
+              </RouterLink>
+              <div class="profile-menu-divider" role="separator" />
+              <button
+                class="profile-menu-item signout-button"
+                type="button"
+                role="menuitem"
+                @click="signOut"
+              >
+                <LogOut :size="14" />
+                退出登录
+              </button>
+            </div>
+          </Transition>
         </div>
         <span
           v-else-if="sessionStore.loading && !sessionStore.initialized"
@@ -254,122 +258,124 @@
       </div>
     </div>
 
-    <div
-      v-if="mobileMenuOpen && sessionStore.isAuthenticated"
-      id="mobile-nav-drawer"
-      ref="mobileMenuRef"
-      class="mobile-nav-drawer"
-      role="navigation"
-      aria-label="移动端主导航"
-    >
-      <div class="page-container mobile-nav-inner">
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: questionsActive }"
-          to="/"
-          @click="closeMobileMenu()"
-        >
-          <MessageSquareText :size="15" />
-          问答
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: route.name === 'following' }"
-          :to="{ name: 'following' }"
-          @click="closeMobileMenu()"
-        >
-          <Rss :size="15" />
-          关注动态
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: route.name === 'bookmarks' }"
-          :to="{ name: 'bookmarks' }"
-          @click="closeMobileMenu()"
-        >
-          <Bookmark :size="15" />
-          我的收藏
-        </RouterLink>
-        <RouterLink
-          v-if="projectStore.boardEnabled"
-          class="mobile-nav-link"
-          :class="{ active: projectsActive }"
-          to="/projects"
-          @click="closeMobileMenu()"
-        >
-          <FolderGit2 :size="15" />
-          项目展示
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: columnsActive }"
-          to="/columns"
-          @click="closeMobileMenu()"
-        >
-          <BookOpen :size="15" />
-          专栏
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: tagsActive }"
-          to="/tags"
-          @click="closeMobileMenu()"
-        >
-          <Tags :size="15" />
-          标签
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: usersActive }"
-          to="/users"
-          @click="closeMobileMenu()"
-        >
-          <UsersRound :size="15" />
-          开发者
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: route.name === 'notifications' }"
-          :to="{ name: 'notifications' }"
-          @click="closeMobileMenu()"
-        >
-          <Bell :size="15" />
-          通知
-          <span v-if="notificationStore.unread > 0" class="menu-unread" aria-hidden="true">
-            {{ notificationBadge }}
-          </span>
-        </RouterLink>
-        <RouterLink
-          class="mobile-nav-link"
-          :class="{ active: route.name === 'my-projects' }"
-          :to="{ name: 'my-projects' }"
-          @click="closeMobileMenu()"
-        >
-          <FolderGit2 :size="15" />
-          我的项目
-        </RouterLink>
-        <RouterLink
-          v-if="sessionStore.canWriteColumns && !sessionStore.isAdmin"
-          class="mobile-nav-link"
-          :class="{ active: route.name === 'my-columns' }"
-          :to="{ name: 'my-columns' }"
-          @click="closeMobileMenu()"
-        >
-          <BookOpen :size="15" />
-          我的专栏
-        </RouterLink>
-        <RouterLink
-          v-if="sessionStore.isAdmin"
-          class="mobile-nav-link"
-          :class="{ active: String(route.name).startsWith('admin-') }"
-          :to="{ name: 'admin-dashboard' }"
-          @click="closeMobileMenu()"
-        >
-          <ShieldCheck :size="15" />
-          管理后台
-        </RouterLink>
+    <Transition name="drawer-slide">
+      <div
+        v-if="mobileMenuOpen && sessionStore.isAuthenticated"
+        id="mobile-nav-drawer"
+        ref="mobileMenuRef"
+        class="mobile-nav-drawer"
+        role="navigation"
+        aria-label="移动端主导航"
+      >
+        <div class="page-container mobile-nav-inner">
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: questionsActive }"
+            to="/"
+            @click="closeMobileMenu()"
+          >
+            <MessageSquareText :size="15" />
+            问答
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: route.name === 'following' }"
+            :to="{ name: 'following' }"
+            @click="closeMobileMenu()"
+          >
+            <Rss :size="15" />
+            关注动态
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: route.name === 'bookmarks' }"
+            :to="{ name: 'bookmarks' }"
+            @click="closeMobileMenu()"
+          >
+            <Bookmark :size="15" />
+            我的收藏
+          </RouterLink>
+          <RouterLink
+            v-if="projectStore.boardEnabled"
+            class="mobile-nav-link"
+            :class="{ active: projectsActive }"
+            to="/projects"
+            @click="closeMobileMenu()"
+          >
+            <FolderGit2 :size="15" />
+            项目展示
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: columnsActive }"
+            to="/columns"
+            @click="closeMobileMenu()"
+          >
+            <BookOpen :size="15" />
+            专栏
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: tagsActive }"
+            to="/tags"
+            @click="closeMobileMenu()"
+          >
+            <Tags :size="15" />
+            标签
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: usersActive }"
+            to="/users"
+            @click="closeMobileMenu()"
+          >
+            <UsersRound :size="15" />
+            开发者
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: route.name === 'notifications' }"
+            :to="{ name: 'notifications' }"
+            @click="closeMobileMenu()"
+          >
+            <Bell :size="15" />
+            通知
+            <span v-if="notificationStore.unread > 0" class="menu-unread" aria-hidden="true">
+              {{ notificationBadge }}
+            </span>
+          </RouterLink>
+          <RouterLink
+            class="mobile-nav-link"
+            :class="{ active: route.name === 'my-projects' }"
+            :to="{ name: 'my-projects' }"
+            @click="closeMobileMenu()"
+          >
+            <FolderGit2 :size="15" />
+            我的项目
+          </RouterLink>
+          <RouterLink
+            v-if="sessionStore.canWriteColumns && !sessionStore.isAdmin"
+            class="mobile-nav-link"
+            :class="{ active: route.name === 'my-columns' }"
+            :to="{ name: 'my-columns' }"
+            @click="closeMobileMenu()"
+          >
+            <BookOpen :size="15" />
+            我的专栏
+          </RouterLink>
+          <RouterLink
+            v-if="sessionStore.isAdmin"
+            class="mobile-nav-link"
+            :class="{ active: String(route.name).startsWith('admin-') }"
+            :to="{ name: 'admin-dashboard' }"
+            @click="closeMobileMenu()"
+          >
+            <ShieldCheck :size="15" />
+            管理后台
+          </RouterLink>
+        </div>
       </div>
-    </div>
+    </Transition>
   </header>
 </template>
 
@@ -582,9 +588,12 @@ onBeforeUnmount(() => {
   top: 0;
   z-index: 40;
   height: var(--header-height);
+  border-top: 2px solid var(--brand);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgba(18, 24, 30, 0.03);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 2px rgba(24, 22, 18, 0.03);
 }
 
 .header-inner {
@@ -612,9 +621,18 @@ onBeforeUnmount(() => {
   height: 30px;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--brand);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #ffffff;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    background-color 140ms ease;
+}
+
+.brand:hover .brand-mark {
+  transform: translateY(-1px) rotate(-4deg);
+  background: var(--brand-hover);
 }
 
 .brand-name {
@@ -637,6 +655,54 @@ onBeforeUnmount(() => {
   border-bottom: 2px solid transparent;
   color: var(--text-secondary);
   font-size: 13px;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 160ms ease;
+}
+
+.theme-icon-enter-active,
+.theme-icon-leave-active {
+  transition:
+    opacity 130ms ease,
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.theme-icon-enter-from {
+  opacity: 0;
+  transform: rotate(-35deg) scale(0.75);
+}
+
+.theme-icon-leave-to {
+  opacity: 0;
+  transform: rotate(35deg) scale(0.75);
+}
+
+.menu-pop-enter-active,
+.menu-pop-leave-active {
+  transform-origin: top right;
+  transition:
+    opacity 140ms ease,
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menu-pop-enter-from,
+.menu-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.drawer-slide-enter-active,
+.drawer-slide-leave-active {
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawer-slide-enter-from,
+.drawer-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .nav-link:hover {

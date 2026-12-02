@@ -75,14 +75,36 @@ withDefaults(
 
 <style scoped>
 .question-row {
+  position: relative;
   display: flex;
   gap: 16px;
   padding: 15px 17px;
-  transition: background-color 120ms ease;
+  transition: background-color 140ms ease;
+}
+
+.question-row::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--brand);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  content: '';
 }
 
 .question-row:hover {
-  background: #fbfcfc;
+  background: var(--surface-subtle);
+}
+
+.question-row:hover::before {
+  opacity: 1;
+  transform: scaleY(1);
 }
 
 .question-stats {

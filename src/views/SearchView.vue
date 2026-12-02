@@ -2,10 +2,6 @@
   <div class="page-container search-page">
     <header class="search-head">
       <div class="head-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          DISCOVERY
-        </div>
         <h1 v-if="keyword">搜索 {{ keyword }}</h1>
         <h1 v-else>全站搜索</h1>
         <p v-if="keyword">结果来自问题, 项目, 专栏, 标签和开发者.</p>

@@ -90,15 +90,21 @@ defineEmits<{
   justify-content: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 5px;
   background: transparent;
   color: var(--text-faint);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .vote-button svg {
   width: 20px;
   height: 18px;
   fill: currentColor;
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .vote-button.down svg {
@@ -111,8 +117,21 @@ defineEmits<{
   color: var(--brand);
 }
 
+.vote-button.up:hover:not(:disabled) svg {
+  transform: translateY(-1.5px);
+}
+
+.vote-button.down:hover:not(:disabled) svg {
+  transform: rotate(180deg) translateY(-1.5px);
+}
+
+.vote-button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
 .vote-button.active {
   color: var(--brand);
+  animation: icon-pop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
 
 .vote-score {
@@ -139,9 +158,14 @@ defineEmits<{
   margin-top: 8px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 5px;
   background: transparent;
   color: var(--text-faint);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .bookmark-button:hover:not(:disabled) {
@@ -150,8 +174,13 @@ defineEmits<{
   color: var(--text-secondary);
 }
 
+.bookmark-button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
 .bookmark-button.active {
   color: var(--brand);
+  animation: icon-pop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
 
 @media (max-width: 720px) {

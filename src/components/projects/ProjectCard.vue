@@ -105,13 +105,15 @@ const detailTarget = computed<RouteLocationRaw>(() => ({
   flex-direction: column;
   overflow: hidden;
   transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .project-card:hover {
-  border-color: #d2d7db;
-  box-shadow: 0 2px 8px rgba(18, 24, 30, 0.07);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
 }
 
 .cover-wrap {
@@ -130,6 +132,11 @@ const detailTarget = computed<RouteLocationRaw>(() => ({
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.project-card:hover .cover-link img {
+  transform: scale(1.03);
 }
 
 .cover-status {
@@ -281,7 +288,7 @@ const detailTarget = computed<RouteLocationRaw>(() => ({
   gap: 8px;
   padding: 7px 13px;
   border-top: 1px solid var(--border);
-  background: #fbfcfc;
+  background: var(--surface-subtle);
 }
 
 .project-owner {

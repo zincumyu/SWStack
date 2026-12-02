@@ -2,10 +2,6 @@
   <div class="page-container login-page">
     <div class="login-layout">
       <section class="login-story" aria-labelledby="login-story-title">
-        <div class="story-eyebrow">
-          <span class="story-mark" aria-hidden="true" />
-          CAMPUS DEVELOPER NETWORK
-        </div>
         <h1 id="login-story-title">把问题问清楚,<br />把答案留下来.</h1>
         <p class="story-intro">
           SWStack 连接正在写代码的校园开发者. 从一段报错开始, 找到可复现的步骤, 可验证的答案,
@@ -56,7 +52,6 @@
 
       <section class="login-panel panel" aria-labelledby="login-title">
         <header class="login-head">
-          <div class="login-eyebrow">SIGN IN</div>
           <h2 id="login-title">登录 SWStack</h2>
           <p>继续参与问题讨论, 管理社区内容.</p>
         </header>

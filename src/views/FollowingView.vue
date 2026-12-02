@@ -3,10 +3,6 @@
     <div class="content-grid">
       <div class="primary-column">
         <header class="page-heading">
-          <div class="eyebrow">
-            <span class="eyebrow-mark" aria-hidden="true" />
-            FOLLOWING FEED
-          </div>
           <h1>关注动态</h1>
           <p>关注开发者或标签, 把新问题, 新专栏和项目日志集中到这里.</p>
         </header>

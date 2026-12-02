@@ -3,10 +3,6 @@
     <div class="content-grid">
       <div class="primary-column">
         <header class="page-heading">
-          <div class="eyebrow">
-            <span class="eyebrow-mark" aria-hidden="true" />
-            PEOPLE
-          </div>
           <h1>开发者</h1>
           <p>在这里回答问题, 分享经验, 也认识正在解决同类问题的人.</p>
         </header>
@@ -253,7 +249,7 @@ watchEffect(() => {
 }
 
 .member-row:hover {
-  background: #fbfcfc;
+  background: var(--surface-subtle);
   color: var(--text-secondary);
 }
 
@@ -366,6 +362,14 @@ watchEffect(() => {
 .member-arrow {
   flex: 0 0 auto;
   color: var(--text-faint);
+  transition:
+    color 140ms ease,
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.member-row:hover .member-arrow {
+  color: var(--brand);
+  transform: translateX(3px);
 }
 
 .panel-inline {

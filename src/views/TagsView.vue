@@ -3,10 +3,6 @@
     <div class="content-grid">
       <div class="primary-column">
         <header class="page-heading">
-          <div class="eyebrow">
-            <span class="eyebrow-mark" aria-hidden="true" />
-            TAXONOMY
-          </div>
           <h1>标签</h1>
           <p>标签把问题连接到具体的技术栈. 选对标签, 问题更容易被熟悉它的人看见.</p>
         </header>
@@ -226,16 +222,21 @@ watchEffect(() => {
   flex-direction: column;
   padding: 13px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: var(--text-secondary);
-  transition: border-color 120ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .tag-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
   color: var(--text-secondary);
+  transform: translateY(-2px);
 }
 
 .tag-card-top {
@@ -287,7 +288,7 @@ watchEffect(() => {
   gap: 10px;
   margin-top: auto;
   padding-top: 8px;
-  border-top: 1px solid #f0f1f2;
+  border-top: 1px solid var(--border);
   color: var(--text-faint);
   font-size: 9.5px;
 }

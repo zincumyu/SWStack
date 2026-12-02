@@ -2,10 +2,6 @@
   <div class="page-container columns-page">
     <section class="columns-head" aria-labelledby="columns-title">
       <div class="head-copy">
-        <div class="eyebrow">
-          <span class="eyebrow-mark" aria-hidden="true" />
-          LEARNING COLUMNS
-        </div>
         <h1 id="columns-title">专栏</h1>
         <p>社区作者整理的学习路径与资源清单. 从一个主题出发, 按自己的节奏系统补齐知识.</p>
       </div>
@@ -444,14 +440,16 @@ function goToPage(next: number): void {
   padding: 14px;
   color: var(--text);
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .column-card:hover {
   border-color: var(--border-strong);
-  background: #fdfdfc;
+  box-shadow: var(--shadow-hover);
   color: var(--text);
+  transform: translateY(-2px);
 }
 
 .column-card.featured {

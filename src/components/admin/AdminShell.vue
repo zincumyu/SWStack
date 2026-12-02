@@ -7,7 +7,7 @@
             <ShieldCheck :size="17" />
           </span>
           <div class="admin-identity-copy">
-            <span>CONTROL</span>
+            <span>SWStack</span>
             <strong>管理后台</strong>
           </div>
         </div>

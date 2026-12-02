@@ -3,10 +3,6 @@
     <div class="content-grid">
       <div class="primary-column">
         <header class="page-heading">
-          <div class="eyebrow">
-            <span class="eyebrow-mark" aria-hidden="true" />
-            BOOKMARKS
-          </div>
           <h1>我的收藏</h1>
           <p>保存下来以便反复查阅的问题与优质解答.</p>
         </header>

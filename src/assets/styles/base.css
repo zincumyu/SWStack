@@ -6,68 +6,69 @@
 
 body[data-theme='light'] {
   color-scheme: light;
-  --page-bg: #f6f6f6;
+  --page-bg: #f5f4f0;
   --surface: #ffffff;
-  --surface-subtle: #f8f9f9;
-  --surface-muted: #f1f2f3;
-  --border: #e4e6e8;
-  --border-strong: #cfd4d8;
-  --text: #242729;
-  --text-secondary: #4f5b62;
-  --text-muted: #6a737c;
-  --text-faint: #626b73;
-  --link: #16649a;
-  --link-hover: #0b4f7c;
-  --brand: #b45309;
-  --brand-hover: #96400a;
-  --brand-soft: #fdf1e4;
-  --brand-border: #f2c79f;
-  --tag-bg: #e1ecf4;
-  --tag-text: #2e6489;
-  --tag-hover: #d0e3f1;
-  --accepted: #2f6f44;
-  --accepted-bg: #edf7f1;
-  --danger: #b54545;
-  --code-bg: #f6f8fa;
-  --code-head-bg: #eef1f4;
-  --code-inline-bg: #f1f3f5;
+  --surface-subtle: #f9f8f5;
+  --surface-muted: #efece6;
+  --border: #e6e2d8;
+  --border-strong: #cfc9bc;
+  --text: #1c1f23;
+  --text-secondary: #484f56;
+  --text-muted: #656c74;
+  --text-faint: #61676f;
+  --link: #155e95;
+  --link-hover: #0a4673;
+  --brand: #b8500a;
+  --brand-hover: #984007;
+  --brand-soft: #fdf2e6;
+  --brand-border: #efc59c;
+  --tag-bg: #e7f0f8;
+  --tag-text: #275b80;
+  --tag-hover: #d6e6f4;
+  --accepted: #2a6f43;
+  --accepted-bg: #ecf7f0;
+  --danger: #b54242;
+  --code-bg: #f7f6f2;
+  --code-head-bg: #efede7;
+  --code-inline-bg: #f0eee9;
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC',
     sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
-  --shadow-card: 0 1px 2px rgba(18, 24, 30, 0.05);
+  --shadow-card: 0 1px 2px rgba(28, 25, 20, 0.045), 0 1px 1px rgba(28, 25, 20, 0.02);
+  --shadow-hover: 0 6px 18px rgba(28, 25, 20, 0.075), 0 1px 3px rgba(28, 25, 20, 0.04);
   --header-height: 56px;
 }
 
 body[data-theme='dark'] {
   color-scheme: dark;
-  --page-bg: #111418;
-  --surface: #181c22;
-  --surface-subtle: #1f242c;
-  --surface-muted: #262c36;
-  --border: #2c333d;
-  --border-strong: #3d4654;
-  --text: #e6edf3;
-  --text-secondary: #c5ced8;
-  --text-muted: #98a3b0;
+  --page-bg: #111317;
+  --surface: #181b21;
+  --surface-subtle: #1f232b;
+  --surface-muted: #272c36;
+  --border: #2b303a;
+  --border-strong: #3d4452;
+  --text: #eceff4;
+  --text-secondary: #c4ccd6;
+  --text-muted: #98a2b0;
   --text-faint: #8b95a3;
-  --link: #58a6ff;
-  --link-hover: #79c0ff;
-  --brand: #c25e0c;
+  --link: #5ca9ff;
+  --link-hover: #82c2ff;
+  --brand: #c4610b;
   --brand-hover: #d97706;
   --brand-soft: rgba(217, 119, 6, 0.16);
   --brand-border: rgba(245, 158, 11, 0.4);
-  --tag-bg: rgba(56, 139, 253, 0.16);
-  --tag-text: #79c0ff;
-  --tag-hover: rgba(56, 139, 253, 0.28);
+  --tag-bg: rgba(56, 139, 253, 0.15);
+  --tag-text: #7ec0ff;
+  --tag-hover: rgba(56, 139, 253, 0.27);
   --accepted: #3fb950;
   --accepted-bg: rgba(63, 185, 80, 0.15);
   --danger: #f87171;
-  --code-bg: #0d1117;
-  --code-head-bg: #161b22;
-  --code-inline-bg: #222831;
+  --code-bg: #0d1016;
+  --code-head-bg: #151921;
+  --code-inline-bg: #222732;
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans SC',
     sans-serif;
@@ -75,6 +76,7 @@ body[data-theme='dark'] {
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.42);
   --header-height: 56px;
 }
 
@@ -290,8 +292,11 @@ svg {
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: var(--shadow-card);
+  transition:
+    border-color 160ms ease,
+    box-shadow 180ms ease;
 }
 
 .panel-header {
@@ -333,22 +338,29 @@ svg {
   justify-content: center;
   gap: 7px;
   height: 34px;
-  padding: 0 13px;
+  padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 5px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
 }
 
 .btn-primary {
   background: var(--brand);
   border-color: var(--brand);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 
@@ -366,6 +378,7 @@ svg {
 
 .btn-secondary:hover {
   background: var(--surface-subtle);
+  border-color: var(--border-strong);
   color: var(--text);
 }
 
@@ -381,8 +394,8 @@ svg {
 }
 
 .btn-sm {
-  height: 28px;
-  padding: 0 9px;
+  height: 29px;
+  padding: 0 10px;
   font-size: 12px;
 }
 
@@ -398,14 +411,22 @@ svg {
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 5px;
   background: transparent;
   color: var(--text-muted);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .icon-button:hover {
   background: var(--surface-muted);
   color: var(--text);
+}
+
+.icon-button:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .text-link {
@@ -437,21 +458,7 @@ svg {
 }
 
 .admin-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 6px;
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-}
-
-.admin-eyebrow::before {
-  width: 5px;
-  height: 5px;
-  background: var(--brand);
-  content: '';
+  display: none;
 }
 
 .admin-page-head h1 {
@@ -808,9 +815,15 @@ svg {
 }
 
 .skeleton {
-  border-radius: 2px;
-  background: #eceff1;
-  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 25%,
+    var(--surface-subtle) 50%,
+    var(--surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
 .empty-state {
@@ -1070,13 +1083,34 @@ svg {
   color: var(--danger);
 }
 
-@keyframes skeleton-pulse {
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes live-pulse {
   0%,
   100% {
-    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(42, 111, 67, 0.45);
   }
-  50% {
-    opacity: 0.55;
+  65% {
+    box-shadow: 0 0 0 5px rgba(42, 111, 67, 0);
   }
 }
 

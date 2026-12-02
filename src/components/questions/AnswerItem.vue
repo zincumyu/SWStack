@@ -156,6 +156,11 @@ async function shareAnswer(): Promise<void> {
   border-color: var(--accepted);
   background: var(--accepted-bg);
   color: var(--accepted);
+  transform: scale(1.06);
+}
+
+.accept-button:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .accepted-mark,
@@ -163,6 +168,7 @@ async function shareAnswer(): Promise<void> {
   border-color: var(--accepted);
   background: var(--accepted-bg);
   color: var(--accepted);
+  animation: icon-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
 }
 
 .answer-main {
