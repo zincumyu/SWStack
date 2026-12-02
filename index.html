@@ -11,7 +11,22 @@
     />
     <title>SWStack - 校园开发者技术社区</title>
   </head>
-  <body>
+  <body data-theme="light">
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('swstack-theme')
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.body.dataset.theme = theme
+          document.documentElement.dataset.theme = theme
+        } catch (e) {}
+      })()
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

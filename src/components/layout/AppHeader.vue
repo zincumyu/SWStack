@@ -8,6 +8,20 @@
         <span class="brand-name">SWStack</span>
       </RouterLink>
 
+      <button
+        v-if="sessionStore.isAuthenticated"
+        ref="mobileMenuButtonRef"
+        class="icon-button mobile-menu-button"
+        type="button"
+        aria-label="打开导航菜单"
+        aria-controls="mobile-nav-drawer"
+        :aria-expanded="mobileMenuOpen"
+        @click.stop="toggleMobileMenu"
+      >
+        <X v-if="mobileMenuOpen" :size="18" />
+        <Menu v-else :size="18" />
+      </button>
+
       <nav class="primary-nav" aria-label="主导航">
         <template v-if="sessionStore.isAuthenticated">
           <RouterLink class="nav-link" :class="{ active: questionsActive }" to="/">问答</RouterLink>
@@ -51,6 +65,28 @@
       />
 
       <div class="header-actions">
+        <button
+          class="icon-button palette-trigger"
+          type="button"
+          aria-label="打开快捷命令面板 (Ctrl+K)"
+          title="快捷命令面板 (Ctrl+K)"
+          @click="openCommandPalette"
+        >
+          <Command :size="16" />
+        </button>
+
+        <button
+          v-if="themeStore.canToggle"
+          class="icon-button theme-toggle"
+          type="button"
+          :aria-label="themeStore.isDark ? '切换到浅色模式' : '切换到深色模式'"
+          :title="themeStore.isDark ? '切换到浅色模式' : '切换到深色模式'"
+          @click="themeStore.toggleTheme()"
+        >
+          <Sun v-if="themeStore.isDark" :size="17" />
+          <Moon v-else :size="17" />
+        </button>
+
         <RouterLink
           v-if="sessionStore.isAuthenticated"
           class="icon-button notification-button"
@@ -143,6 +179,15 @@
             <RouterLink
               class="profile-menu-item"
               role="menuitem"
+              :to="{ name: 'bookmarks' }"
+              @click="closeProfileMenu"
+            >
+              <Bookmark :size="14" />
+              我的收藏
+            </RouterLink>
+            <RouterLink
+              class="profile-menu-item"
+              role="menuitem"
               :to="{ name: 'my-projects' }"
               @click="closeProfileMenu"
             >
@@ -208,6 +253,123 @@
         </RouterLink>
       </div>
     </div>
+
+    <div
+      v-if="mobileMenuOpen && sessionStore.isAuthenticated"
+      id="mobile-nav-drawer"
+      ref="mobileMenuRef"
+      class="mobile-nav-drawer"
+      role="navigation"
+      aria-label="移动端主导航"
+    >
+      <div class="page-container mobile-nav-inner">
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: questionsActive }"
+          to="/"
+          @click="closeMobileMenu()"
+        >
+          <MessageSquareText :size="15" />
+          问答
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: route.name === 'following' }"
+          :to="{ name: 'following' }"
+          @click="closeMobileMenu()"
+        >
+          <Rss :size="15" />
+          关注动态
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: route.name === 'bookmarks' }"
+          :to="{ name: 'bookmarks' }"
+          @click="closeMobileMenu()"
+        >
+          <Bookmark :size="15" />
+          我的收藏
+        </RouterLink>
+        <RouterLink
+          v-if="projectStore.boardEnabled"
+          class="mobile-nav-link"
+          :class="{ active: projectsActive }"
+          to="/projects"
+          @click="closeMobileMenu()"
+        >
+          <FolderGit2 :size="15" />
+          项目展示
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: columnsActive }"
+          to="/columns"
+          @click="closeMobileMenu()"
+        >
+          <BookOpen :size="15" />
+          专栏
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: tagsActive }"
+          to="/tags"
+          @click="closeMobileMenu()"
+        >
+          <Tags :size="15" />
+          标签
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: usersActive }"
+          to="/users"
+          @click="closeMobileMenu()"
+        >
+          <UsersRound :size="15" />
+          开发者
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: route.name === 'notifications' }"
+          :to="{ name: 'notifications' }"
+          @click="closeMobileMenu()"
+        >
+          <Bell :size="15" />
+          通知
+          <span v-if="notificationStore.unread > 0" class="menu-unread" aria-hidden="true">
+            {{ notificationBadge }}
+          </span>
+        </RouterLink>
+        <RouterLink
+          class="mobile-nav-link"
+          :class="{ active: route.name === 'my-projects' }"
+          :to="{ name: 'my-projects' }"
+          @click="closeMobileMenu()"
+        >
+          <FolderGit2 :size="15" />
+          我的项目
+        </RouterLink>
+        <RouterLink
+          v-if="sessionStore.canWriteColumns && !sessionStore.isAdmin"
+          class="mobile-nav-link"
+          :class="{ active: route.name === 'my-columns' }"
+          :to="{ name: 'my-columns' }"
+          @click="closeMobileMenu()"
+        >
+          <BookOpen :size="15" />
+          我的专栏
+        </RouterLink>
+        <RouterLink
+          v-if="sessionStore.isAdmin"
+          class="mobile-nav-link"
+          :class="{ active: String(route.name).startsWith('admin-') }"
+          :to="{ name: 'admin-dashboard' }"
+          @click="closeMobileMenu()"
+        >
+          <ShieldCheck :size="15" />
+          管理后台
+        </RouterLink>
+      </div>
+    </div>
   </header>
 </template>
 
@@ -217,16 +379,25 @@ import { useRoute, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import {
   Bell,
+  Bookmark,
   BookOpen,
   ChevronDown,
   Code2,
+  Command,
   FolderGit2,
   LogIn,
   LogOut,
+  Menu,
+  MessageSquareText,
+  Moon,
   PenLine,
   Rss,
   ShieldCheck,
+  Sun,
+  Tags,
   UserRound,
+  UsersRound,
+  X,
 } from 'lucide-vue-next'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import SearchBox from '@/components/search/SearchBox.vue'
@@ -234,6 +405,7 @@ import { useFollowStore } from '@/stores/follows'
 import { useNotificationStore } from '@/stores/notifications'
 import { useProjectStore } from '@/stores/projects'
 import { useSessionStore } from '@/stores/session'
+import { useThemeStore } from '@/stores/theme'
 import { useToastStore } from '@/stores/toast'
 import { formatCompact } from '@/utils/format'
 import { resolveRedirect } from '@/utils/navigation'
@@ -244,11 +416,15 @@ const sessionStore = useSessionStore()
 const projectStore = useProjectStore()
 const notificationStore = useNotificationStore()
 const followStore = useFollowStore()
+const themeStore = useThemeStore()
 const toastStore = useToastStore()
 const searchDraft = ref('')
 const searchBox = ref<InstanceType<typeof SearchBox> | null>(null)
 const profileMenuRef = ref<HTMLElement | null>(null)
 const profileMenuOpen = ref(false)
+const mobileMenuRef = ref<HTMLElement | null>(null)
+const mobileMenuButtonRef = ref<HTMLButtonElement | null>(null)
+const mobileMenuOpen = ref(false)
 
 const brandTarget = computed<RouteLocationRaw>(() =>
   sessionStore.isAuthenticated ? { name: 'questions' } : { name: 'welcome' },
@@ -299,6 +475,12 @@ watch(
   { immediate: true },
 )
 
+function openCommandPalette(): void {
+  closeProfileMenu()
+  closeMobileMenu()
+  window.dispatchEvent(new CustomEvent('swstack:open-command-palette'))
+}
+
 function submitSearch(value: string): void {
   const keyword = value.trim()
   if (!keyword) {
@@ -312,26 +494,56 @@ function closeProfileMenu(): void {
   profileMenuOpen.value = false
 }
 
+function toggleMobileMenu(): void {
+  mobileMenuOpen.value = !mobileMenuOpen.value
+  if (mobileMenuOpen.value) {
+    closeProfileMenu()
+  }
+}
+
+function closeMobileMenu(restoreFocus = false): void {
+  if (!mobileMenuOpen.value) {
+    return
+  }
+  mobileMenuOpen.value = false
+  if (restoreFocus) {
+    mobileMenuButtonRef.value?.focus()
+  }
+}
+
 async function signOut(): Promise<void> {
   closeProfileMenu()
+  closeMobileMenu()
   await sessionStore.logout().catch(() => undefined)
   toastStore.info('已退出登录')
   await router.push({ name: 'welcome' })
 }
 
 function handleDocumentClick(event: MouseEvent): void {
-  if (!profileMenuOpen.value) {
-    return
-  }
   const target = event.target as Node | null
-  if (target && profileMenuRef.value && !profileMenuRef.value.contains(target)) {
+  if (
+    profileMenuOpen.value &&
+    target &&
+    profileMenuRef.value &&
+    !profileMenuRef.value.contains(target)
+  ) {
     closeProfileMenu()
+  }
+  if (
+    mobileMenuOpen.value &&
+    target &&
+    mobileMenuRef.value &&
+    !mobileMenuRef.value.contains(target) &&
+    !mobileMenuButtonRef.value?.contains(target)
+  ) {
+    closeMobileMenu()
   }
 }
 
 function handleShortcut(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     closeProfileMenu()
+    closeMobileMenu(true)
     return
   }
   const target = event.target as HTMLElement | null
@@ -349,6 +561,7 @@ watch(
   () => route.fullPath,
   () => {
     closeProfileMenu()
+    closeMobileMenu()
   },
 )
 
@@ -447,6 +660,46 @@ onBeforeUnmount(() => {
 
 .notification-button {
   position: relative;
+}
+
+.mobile-menu-button {
+  display: none;
+}
+
+.mobile-nav-drawer {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(18, 24, 30, 0.12);
+}
+
+.mobile-nav-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+.mobile-nav-link {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.active {
+  border-color: var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .mobile-project-link {
@@ -630,7 +883,7 @@ onBeforeUnmount(() => {
 }
 
 .signout-button:hover {
-  background: #fbf1f1;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
 }
 
@@ -657,6 +910,14 @@ onBeforeUnmount(() => {
 @media (max-width: 820px) {
   .primary-nav {
     display: none;
+  }
+
+  .mobile-menu-button {
+    display: inline-flex;
+  }
+
+  .mobile-nav-drawer {
+    display: block;
   }
 
   .mobile-project-link {
@@ -688,7 +949,8 @@ onBeforeUnmount(() => {
     font-size: 16px;
   }
 
-  .notification-button {
+  .mobile-project-link,
+  .mobile-column-link {
     display: none;
   }
 

@@ -18,6 +18,7 @@
       <RouterView />
     </main>
     <AppFooter />
+    <CommandPalette />
     <ToastHost />
   </div>
 </template>
@@ -27,6 +28,7 @@ import { computed } from 'vue'
 import { AlertTriangle } from 'lucide-vue-next'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import CommandPalette from '@/components/common/CommandPalette.vue'
 import ToastHost from '@/components/common/ToastHost.vue'
 import { useCommunityStore } from '@/stores/community'
 import { useProjectStore } from '@/stores/projects'
