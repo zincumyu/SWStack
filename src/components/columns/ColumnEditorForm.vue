@@ -1,5 +1,5 @@
 <template>
-  <div class="column-editor-form">
+  <div class="column-editor-form" :class="{ 'page-container': mode === 'mine' }">
     <div class="editor-back">
       <RouterLink :to="backTarget">
         <ArrowLeft :size="12" />

@@ -189,7 +189,35 @@
       </div>
 
       <aside class="sidebar-rail">
-        <RelatedQuestionsCard :questions="question.related" />
+        <section
+          v-if="question.related.length"
+          class="panel related-card"
+          aria-labelledby="related-title"
+        >
+          <div class="panel-header">
+            <h2 id="related-title" class="panel-title">
+              <Link2 :size="14" aria-hidden="true" />
+              相关问题
+            </h2>
+          </div>
+          <div class="related-list">
+            <RouterLink
+              v-for="item in question.related"
+              :key="item.id"
+              class="related-item"
+              :to="{ name: 'question-detail', params: { id: item.id } }"
+            >
+              <span class="related-title">{{ item.title }}</span>
+              <span class="related-meta">
+                <span class="related-score">{{ item.score }} 票</span>
+                <span class="related-answers" :class="{ accepted: item.hasAcceptedAnswer }">
+                  <Check v-if="item.hasAcceptedAnswer" :size="11" />
+                  {{ item.answerCount }} 回答
+                </span>
+              </span>
+            </RouterLink>
+          </div>
+        </section>
         <PopularTagsCard />
         <AskTipsCard />
       </aside>
@@ -200,7 +228,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Check, CheckCircle2, ChevronRight, LogIn, Share2 } from 'lucide-vue-next'
+import { Check, CheckCircle2, ChevronRight, Link2, LogIn, Share2 } from 'lucide-vue-next'
 import AnswerEditor from '@/components/questions/AnswerEditor.vue'
 import AnswerItem from '@/components/questions/AnswerItem.vue'
 import CommentList from '@/components/questions/CommentList.vue'
@@ -211,7 +239,6 @@ import UserAvatar from '@/components/common/UserAvatar.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AskTipsCard from '@/components/sidebar/AskTipsCard.vue'
 import PopularTagsCard from '@/components/sidebar/PopularTagsCard.vue'
-import RelatedQuestionsCard from '@/components/sidebar/RelatedQuestionsCard.vue'
 import { useQuestionDetailStore } from '@/stores/question-detail'
 import { useSessionStore } from '@/stores/session'
 import { useToastStore } from '@/stores/toast'
@@ -861,5 +888,58 @@ onBeforeUnmount(() => {
   .loading-rail {
     display: none;
   }
+}
+
+.related-list {
+  padding: 4px 0;
+}
+
+.related-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 13px;
+  color: var(--text-secondary);
+}
+
+.related-item:hover {
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.related-item + .related-item {
+  border-top: 1px solid var(--border);
+}
+
+.related-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--link);
+  font-size: 11.5px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.related-item:hover .related-title {
+  color: var(--link-hover);
+}
+
+.related-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-faint);
+  font-size: 9.5px;
+}
+
+.related-answers {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.related-answers.accepted {
+  color: var(--accepted);
 }
 </style>

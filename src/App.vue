@@ -15,11 +15,7 @@
     </div>
     <AppHeader />
     <main id="main-content" class="app-main">
-      <RouterView v-slot="{ Component }">
-        <Transition name="page-fade" mode="out-in">
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
+      <RouterView />
     </main>
     <AppFooter />
     <CommandPalette />
@@ -64,22 +60,6 @@ void projectStore.loadBoard()
 .app-main {
   flex: 1;
   padding: 24px 0 44px;
-}
-
-.page-fade-enter-active,
-.page-fade-leave-active {
-  transition:
-    opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.page-fade-enter-from {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-.page-fade-leave-to {
-  opacity: 0;
 }
 
 .skip-link {

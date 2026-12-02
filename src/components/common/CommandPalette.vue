@@ -1,86 +1,84 @@
 <template>
   <Teleport to="body">
-    <Transition name="palette-modal">
-      <div v-if="open" class="palette-backdrop" role="presentation" @mousedown.self="close">
-        <div class="palette-dialog" role="dialog" aria-modal="true" aria-label="快捷命令面板">
-          <div class="palette-input-row">
-            <Search :size="16" class="palette-search-icon" aria-hidden="true" />
-            <input
-              ref="inputRef"
-              v-model="query"
-              class="palette-input"
-              type="text"
-              placeholder="输入命令, 页面名称或搜索全站内容..."
-              aria-label="输入命令或搜索关键词"
-              @keydown="handleInputKeydown"
-            />
-            <button
-              v-if="query"
-              class="palette-clear"
-              type="button"
-              aria-label="清空输入"
-              @click="query = ''"
-            >
-              <X :size="14" />
-            </button>
-            <kbd class="palette-kbd">Esc</kbd>
-          </div>
-
-          <div class="palette-body">
-            <div v-if="loadingSuggest" class="palette-status">正在搜索全站内容...</div>
-
-            <div v-if="flatItems.length === 0" class="palette-empty">没有匹配的命令或内容.</div>
-
-            <template v-else>
-              <section
-                v-for="group in groups"
-                :key="group.title"
-                class="palette-group"
-                :aria-label="group.title"
-              >
-                <div class="palette-group-title">{{ group.title }}</div>
-                <ul class="palette-list" role="listbox">
-                  <li
-                    v-for="item in group.items"
-                    :key="item.id"
-                    role="option"
-                    :aria-selected="activeIndex === item.index"
-                  >
-                    <button
-                      class="palette-item"
-                      :class="{ active: activeIndex === item.index }"
-                      type="button"
-                      @mouseenter="activeIndex = item.index"
-                      @click="execute(item)"
-                    >
-                      <component
-                        :is="item.icon"
-                        :size="15"
-                        class="palette-item-icon"
-                        aria-hidden="true"
-                      />
-                      <span class="palette-item-copy">
-                        <span class="palette-item-label">{{ item.label }}</span>
-                        <span v-if="item.description" class="palette-item-desc">
-                          {{ item.description }}
-                        </span>
-                      </span>
-                      <span v-if="item.badge" class="palette-item-badge">{{ item.badge }}</span>
-                    </button>
-                  </li>
-                </ul>
-              </section>
-            </template>
-          </div>
-
-          <footer class="palette-foot">
-            <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
-            <span><kbd>Enter</kbd> 执行</span>
-            <span><kbd>Ctrl</kbd>+<kbd>K</kbd> 开关</span>
-          </footer>
+    <div v-if="open" class="palette-backdrop" role="presentation" @mousedown.self="close">
+      <div class="palette-dialog" role="dialog" aria-modal="true" aria-label="快捷命令面板">
+        <div class="palette-input-row">
+          <Search :size="16" class="palette-search-icon" aria-hidden="true" />
+          <input
+            ref="inputRef"
+            v-model="query"
+            class="palette-input"
+            type="text"
+            placeholder="输入命令, 页面名称或搜索全站内容..."
+            aria-label="输入命令或搜索关键词"
+            @keydown="handleInputKeydown"
+          />
+          <button
+            v-if="query"
+            class="palette-clear"
+            type="button"
+            aria-label="清空输入"
+            @click="query = ''"
+          >
+            <X :size="14" />
+          </button>
+          <kbd class="palette-kbd">Esc</kbd>
         </div>
+
+        <div class="palette-body">
+          <div v-if="loadingSuggest" class="palette-status">正在搜索全站内容...</div>
+
+          <div v-if="flatItems.length === 0" class="palette-empty">没有匹配的命令或内容.</div>
+
+          <template v-else>
+            <section
+              v-for="group in groups"
+              :key="group.title"
+              class="palette-group"
+              :aria-label="group.title"
+            >
+              <div class="palette-group-title">{{ group.title }}</div>
+              <ul class="palette-list" role="listbox">
+                <li
+                  v-for="item in group.items"
+                  :key="item.id"
+                  role="option"
+                  :aria-selected="activeIndex === item.index"
+                >
+                  <button
+                    class="palette-item"
+                    :class="{ active: activeIndex === item.index }"
+                    type="button"
+                    @mouseenter="activeIndex = item.index"
+                    @click="execute(item)"
+                  >
+                    <component
+                      :is="item.icon"
+                      :size="15"
+                      class="palette-item-icon"
+                      aria-hidden="true"
+                    />
+                    <span class="palette-item-copy">
+                      <span class="palette-item-label">{{ item.label }}</span>
+                      <span v-if="item.description" class="palette-item-desc">
+                        {{ item.description }}
+                      </span>
+                    </span>
+                    <span v-if="item.badge" class="palette-item-badge">{{ item.badge }}</span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+          </template>
+        </div>
+
+        <footer class="palette-foot">
+          <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+          <span><kbd>Enter</kbd> 执行</span>
+          <span><kbd>Ctrl</kbd>+<kbd>K</kbd> 开关</span>
+        </footer>
       </div>
-    </Transition>
+    </div>
   </Teleport>
 </template>
 

@@ -108,13 +108,15 @@ const router = createRouter({
     {
       path: '/my/columns/new',
       name: 'my-column-new',
-      component: () => import('@/views/MyColumnEditorView.vue'),
+      component: () => import('@/components/columns/ColumnEditorForm.vue'),
+      props: { mode: 'mine', columnId: null },
       meta: { title: '新建专栏', requiresAuth: true, requiresColumnAccess: true },
     },
     {
       path: '/my/columns/:id(\\d+)/edit',
       name: 'my-column-edit',
-      component: () => import('@/views/MyColumnEditorView.vue'),
+      component: () => import('@/components/columns/ColumnEditorForm.vue'),
+      props: (route) => ({ mode: 'mine', columnId: Number(route.params.id) }),
       meta: { title: '编辑专栏', requiresAuth: true, requiresColumnAccess: true },
     },
     {
@@ -203,13 +205,15 @@ const router = createRouter({
         {
           path: 'columns/new',
           name: 'admin-column-new',
-          component: () => import('@/views/admin/AdminColumnEditorView.vue'),
+          component: () => import('@/components/columns/ColumnEditorForm.vue'),
+          props: { mode: 'admin', columnId: null },
           meta: { title: '新建专栏' },
         },
         {
           path: 'columns/:id(\\d+)/edit',
           name: 'admin-column-edit',
-          component: () => import('@/views/admin/AdminColumnEditorView.vue'),
+          component: () => import('@/components/columns/ColumnEditorForm.vue'),
+          props: (route) => ({ mode: 'admin', columnId: Number(route.params.id) }),
           meta: { title: '编辑专栏' },
         },
         {
