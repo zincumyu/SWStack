@@ -1,10 +1,13 @@
 <template>
   <header class="site-header">
     <div class="header-inner page-container">
-      <RouterLink class="brand" :to="brandTarget" aria-label="SWStack 首页">
-        <span class="brand-mark" aria-hidden="true">
-          <Code2 :size="19" :stroke-width="2.2" />
-        </span>
+      <RouterLink
+        class="brand"
+        :to="brandTarget"
+        aria-label="SWStack 首页"
+        @click="triggerBrandPush"
+      >
+        <BrandLogo ref="brandLogoRef" size="sm" />
         <span class="brand-name">SWStack</span>
       </RouterLink>
 
@@ -388,7 +391,6 @@ import {
   Bookmark,
   BookOpen,
   ChevronDown,
-  Code2,
   Command,
   FolderGit2,
   LogIn,
@@ -405,6 +407,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-vue-next'
+import BrandLogo from '@/components/common/BrandLogo.vue'
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import SearchBox from '@/components/search/SearchBox.vue'
 import { useFollowStore } from '@/stores/follows'
@@ -426,6 +429,7 @@ const themeStore = useThemeStore()
 const toastStore = useToastStore()
 const searchDraft = ref('')
 const searchBox = ref<InstanceType<typeof SearchBox> | null>(null)
+const brandLogoRef = ref<InstanceType<typeof BrandLogo> | null>(null)
 const profileMenuRef = ref<HTMLElement | null>(null)
 const profileMenuOpen = ref(false)
 const mobileMenuRef = ref<HTMLElement | null>(null)
@@ -480,6 +484,10 @@ watch(
   },
   { immediate: true },
 )
+
+function triggerBrandPush(): void {
+  brandLogoRef.value?.triggerPush()
+}
 
 function openCommandPalette(): void {
   closeProfileMenu()
@@ -613,26 +621,6 @@ onBeforeUnmount(() => {
 
 .brand:hover {
   color: var(--text);
-}
-
-.brand-mark {
-  display: inline-flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: var(--brand);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  transition:
-    transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.3),
-    background-color 140ms ease;
-}
-
-.brand:hover .brand-mark {
-  transform: translateY(-1px) rotate(-4deg);
-  background: var(--brand-hover);
 }
 
 .brand-name {

@@ -1,4 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="5" fill="#F48024"/>
-  <path d="M19.5 15 10 24l9.5 9M28.5 15 38 24l-9.5 9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#df7818" />
+      <stop offset="55%" stop-color="#c2570a" />
+      <stop offset="100%" stop-color="#963b06" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="38" height="38" rx="9" fill="url(#bg)" />
+  <path
+    d="M9.5 23.2V28.6C9.5 30.2 10.8 31.5 12.4 31.5H27.6C29.2 31.5 30.5 30.2 30.5 28.6V23.2"
+    stroke="#FFF8EE"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="13.2" y="25.2" width="13.6" height="3" rx="1.5" fill="#FFF8EE" />
+  <rect
+    x="13.4"
+    y="19.8"
+    width="13.6"
+    height="3"
+    rx="1.5"
+    fill="#FFEAD0"
+    transform="rotate(-6 15 21.3)"
+  />
+  <rect
+    x="13.8"
+    y="14.1"
+    width="13.6"
+    height="3"
+    rx="1.5"
+    fill="#FFFFFF"
+    transform="rotate(-13 15 15.6)"
+  />
+  <path
+    d="M30.4 6.2L31.45 9.05L34.3 10.1L31.45 11.15L30.4 14L29.35 11.15L26.5 10.1L29.35 9.05L30.4 6.2Z"
+    fill="#FDE68A"
+  />
 </svg>

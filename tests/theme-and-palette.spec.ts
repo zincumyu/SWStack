@@ -3,7 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import BrandLogo from '@/components/common/BrandLogo.vue'
 import CommandPalette from '@/components/common/CommandPalette.vue'
+import AppFooter from '@/components/layout/AppFooter.vue'
 import { useThemeStore } from '@/stores/theme'
 
 describe('theme store', () => {
@@ -97,5 +99,56 @@ describe('CommandPalette', () => {
 
     wrapper.unmount()
     vi.restoreAllMocks()
+  })
+})
+
+describe('BrandLogo and AppFooter', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('generates unique gradient IDs across multiple BrandLogo instances', () => {
+    const first = mount(BrandLogo)
+    const second = mount(BrandLogo, { props: { size: 'md', ambient: true } })
+
+    const firstId = first.find('linearGradient').attributes('id')
+    const secondId = second.find('linearGradient').attributes('id')
+    expect(firstId).toBeTruthy()
+    expect(secondId).toBeTruthy()
+    expect(firstId).not.toBe(secondId)
+
+    first.unmount()
+    second.unmount()
+  })
+
+  it('cycles campus dev mottos and dispatches command palette event from footer', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'questions', component: { template: '<div />' } },
+        { path: '/welcome', name: 'welcome', component: { template: '<div />' } },
+        { path: '/login', name: 'login', component: { template: '<div />' } },
+      ],
+    })
+    await router.push('/welcome')
+    await router.isReady()
+
+    const openSpy = vi.fn()
+    window.addEventListener('swstack:open-command-palette', openSpy)
+
+    const wrapper = mount(AppFooter, {
+      global: { plugins: [router] },
+    })
+
+    const initialMotto = wrapper.find('.note-text').text()
+    await wrapper.find('.note-shuffle').trigger('click')
+    await nextTick()
+    expect(wrapper.find('.note-text').text()).not.toBe(initialMotto)
+
+    await wrapper.find('.tool-chip').trigger('click')
+    expect(openSpy).toHaveBeenCalledTimes(1)
+
+    window.removeEventListener('swstack:open-command-palette', openSpy)
+    wrapper.unmount()
   })
 })
