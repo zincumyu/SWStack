@@ -109,14 +109,19 @@ normalized to the same shape.
 | GET    | `/api/health`                     | Public health check                                                 |
 | POST   | `/api/auth/login`                 | `{ email, password, remember }` -> `{ user }` + cookie              |
 | POST   | `/api/auth/logout`                | -> `{ success: true }`                                              |
+| POST   | `/api/auth/logout-all`            | Auth required; revokes all active sessions for the current user     |
 | GET    | `/api/session/me`                 | Requires session -> `AuthUser`; guests get 401                      |
 | GET    | `/api/questions`                  | `page`, `pageSize`, `sort`, `tag`, `q`; default 8, max 30           |
+| GET    | `/api/me/bookmarks`               | Auth required; paginated bookmarked questions                       |
 | GET    | `/api/questions/{id}`             | Public detail; increments `viewCount`                               |
-| POST   | `/api/questions`                  | Auth required; title >= 8, body >= 20, 1-5 tags                     |
+| POST   | `/api/questions`                  | Auth required; title 8-200, body 20-20000, 1-5 tags                 |
 | POST   | `/api/questions/{id}/vote`        | Auth required; `value` -1/0/1                                       |
 | POST   | `/api/questions/{id}/bookmark`    | Auth required; `bookmarked` bool or omitted to toggle               |
-| POST   | `/api/questions/{id}/answers`     | Auth required; body >= 20                                           |
+| POST   | `/api/questions/{id}/answers`     | Auth required; body 20-20000                                        |
+| POST   | `/api/questions/{id}/comments`    | Auth required; body 5-600                                           |
 | POST   | `/api/answers/{id}/vote`          | Auth required; `value` -1/0/1                                       |
+| POST   | `/api/answers/{id}/accept`        | Auth required (question author or admin); toggles accepted answer   |
+| POST   | `/api/answers/{id}/comments`      | Auth required; body 5-600                                           |
 | GET    | `/api/tags`                       | Public tag directory, sorted by question count                      |
 | GET    | `/api/users`                      | Public developer directory, sorted by reputation                    |
 | GET    | `/api/users/{handle}`             | Public profile with top tags and recent questions                   |
@@ -172,11 +177,16 @@ Because projects and columns are absent:
 
 Environment variables (all optional):
 
-| Variable                | Default                                                                                   | Purpose                         |
-| ----------------------- | ----------------------------------------------------------------------------------------- | ------------------------------- |
-| `SWSTACK_DB_URL`        | `sqlite:///./data/swstack.db`                                                             | SQLAlchemy database URL         |
-| `SWSTACK_CORS_ORIGINS`  | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` | Comma-separated allowed origins |
-| `SWSTACK_COOKIE_SECURE` | `false`                                                                                   | Set `true` behind HTTPS         |
+| Variable                     | Default                                                                                   | Purpose                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `SWSTACK_ENV`                | `development`                                                                             | Set `production` to disable demo passwords/docs & force Secure cookies |
+| `SWSTACK_DB_URL`             | `sqlite:///./data/swstack.db`                                                             | SQLAlchemy database URL                                                |
+| `SWSTACK_CORS_ORIGINS`       | `http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173` | Comma-separated allowed origins                                        |
+| `SWSTACK_COOKIE_SECURE`      | `false` (`true` in production)                                                            | Set `true` behind HTTPS                                                |
+| `SWSTACK_SEED_DEMO_ACCOUNTS` | `true` (`false` in production)                                                            | Seed demo login passwords on an empty database                         |
+| `SWSTACK_ENABLE_DOCS`        | `true` (`false` in production)                                                            | Expose `/docs`, `/redoc`, and `/openapi.json`                          |
+| `SWSTACK_LOGIN_RATE_LIMIT`   | `10`                                                                                      | Max failed login attempts per IP+email within the window               |
+| `SWSTACK_LOGIN_RATE_WINDOW`  | `60`                                                                                      | Login rate-limit window in seconds                                     |
 
 `DATABASE_URL` is also accepted as a fallback for `SWSTACK_DB_URL`.
 

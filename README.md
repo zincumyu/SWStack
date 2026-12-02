@@ -50,8 +50,9 @@ npm run dev
 
 | 路由                            | 页面                                                 |
 | ------------------------------- | ---------------------------------------------------- |
-| `/`                             | 问题列表与排序, 顶部可切换到关注动态                 |
+| `/`                             | 问题列表与排序, 顶部可切换到关注动态与我的收藏       |
 | `/following`                    | 关注动态, 汇总关注的人和标签下的问题, 专栏与项目日志 |
+| `/bookmarks`                    | 我的收藏, 集中管理已收藏的技术问题, 需要登录         |
 | `/search?q=&type=&sort=&page=`  | 全站搜索, 覆盖问题, 项目, 专栏, 标签与开发者         |
 | `/questions/:id`                | 问题详情, Markdown 正文, 回答与投票                  |
 | `/tags`                         | 标签目录                                             |
@@ -220,78 +221,83 @@ python -I e2e/smoke.py
 
 ## API 契约
 
-| 方法   | 路径                                   | 返回                              |
-| ------ | -------------------------------------- | --------------------------------- |
-| POST   | `/api/auth/login`                      | `AuthResult`                      |
-| POST   | `/api/auth/logout`                     | `{ "success": true }`             |
-| GET    | `/api/session/me`                      | `AuthUser`                        |
-| POST   | `/api/uploads/images`                  | `UploadedImage`                   |
-| GET    | `/api/questions`                       | `PageResult<QuestionSummary>`     |
-| GET    | `/api/questions/:id`                   | `QuestionDetail`                  |
-| POST   | `/api/questions`                       | `QuestionSummary`                 |
-| POST   | `/api/questions/:id/vote`              | `VoteResult`                      |
-| POST   | `/api/questions/:id/bookmark`          | `BookmarkResult`                  |
-| POST   | `/api/questions/:id/answers`           | `Answer`                          |
-| POST   | `/api/answers/:id/vote`                | `VoteResult`                      |
-| GET    | `/api/tags`                            | `Tag[]`                           |
-| GET    | `/api/users`                           | `UserProfile[]`                   |
-| GET    | `/api/users/:handle`                   | `UserProfile`                     |
-| GET    | `/api/me/follows`                      | `FollowStatus`                    |
-| POST   | `/api/users/:handle/follow`            | `FollowResult`                    |
-| POST   | `/api/tags/:slug/follow`               | `FollowResult`                    |
-| GET    | `/api/feed/following`                  | `PageResult<FollowingFeedItem>`   |
-| GET    | `/api/search`                          | `SearchResults`                   |
-| GET    | `/api/search/suggest`                  | `SearchSuggestionResult`          |
-| GET    | `/api/search/trending`                 | `TrendingSearchTerm[]`            |
-| GET    | `/api/community/overview`              | `CommunityOverview`               |
-| GET    | `/api/projects/board`                  | `ProjectBoardSettings`            |
-| GET    | `/api/projects`                        | `PageResult<ProjectSummary>`      |
-| GET    | `/api/projects/:slug`                  | `ProjectDetail`                   |
-| GET    | `/api/projects/mine`                   | `MyProject[]`                     |
-| GET    | `/api/projects/mine/:id`               | `ProjectEditData`                 |
-| POST   | `/api/projects/:id/applications`       | `ProjectApplication`              |
-| GET    | `/api/projects/mine/:id/applications`  | `ProjectApplicationsWorkspace`    |
-| PATCH  | `/api/project-applications/:id`        | `ProjectApplication`              |
-| GET    | `/api/projects/mine/:id/updates`       | `ProjectUpdatesWorkspace`         |
-| POST   | `/api/projects/mine/:id/updates`       | `ProjectUpdate`                   |
-| PATCH  | `/api/project-updates/mine/:updateId`  | `ProjectUpdate`                   |
-| DELETE | `/api/project-updates/mine/:updateId`  | `ProjectUpdateDeleteResult`       |
-| POST   | `/api/projects`                        | `MyProject`                       |
-| PATCH  | `/api/projects/:id`                    | `MyProject`                       |
-| GET    | `/api/columns`                         | `PageResult<ColumnSummary>`       |
-| GET    | `/api/columns/:slug`                   | `ColumnDetail`                    |
-| GET    | `/api/my/columns`                      | `PageResult<ColumnWorkspaceItem>` |
-| GET    | `/api/my/columns/:id`                  | `ColumnWorkspaceDetail`           |
-| POST   | `/api/my/columns`                      | `ColumnWorkspaceDetail`           |
-| PUT    | `/api/my/columns/:id`                  | `ColumnWorkspaceDetail`           |
-| PATCH  | `/api/my/columns/:id`                  | `ColumnWorkspaceItem`             |
-| DELETE | `/api/my/columns/:id`                  | `AdminDeleteResult`               |
-| GET    | `/api/notifications`                   | `PageResult<NotificationItem>`    |
-| GET    | `/api/notifications/unread-count`      | `NotificationUnreadCount`         |
-| PATCH  | `/api/notifications/:id`               | `NotificationItem`                |
-| POST   | `/api/notifications/read-all`          | `NotificationReadAllResult`       |
-| GET    | `/api/admin/overview`                  | `AdminOverview`                   |
-| GET    | `/api/admin/questions`                 | `PageResult<AdminQuestion>`       |
-| PATCH  | `/api/admin/questions/:id`             | `AdminQuestion`                   |
-| DELETE | `/api/admin/questions/:id`             | `AdminDeleteResult`               |
-| GET    | `/api/admin/projects`                  | `AdminProjectsResult`             |
-| GET    | `/api/admin/projects/:id`              | `AdminProjectDetail`              |
-| GET    | `/api/admin/projects/:id/updates`      | `AdminProjectUpdatesWorkspace`    |
-| DELETE | `/api/admin/project-updates/:updateId` | `ProjectUpdateDeleteResult`       |
-| PATCH  | `/api/admin/projects/board`            | `ProjectBoardSettings`            |
-| PATCH  | `/api/admin/projects/:id`              | `AdminProject`                    |
-| DELETE | `/api/admin/projects/:id`              | `AdminDeleteResult`               |
-| GET    | `/api/admin/columns`                   | `PageResult<AdminColumn>`         |
-| GET    | `/api/admin/columns/:id`               | `AdminColumnDetail`               |
-| POST   | `/api/admin/columns`                   | `AdminColumnDetail`               |
-| PUT    | `/api/admin/columns/:id`               | `AdminColumnDetail`               |
-| PATCH  | `/api/admin/columns/:id`               | `AdminColumn`                     |
-| DELETE | `/api/admin/columns/:id`               | `AdminDeleteResult`               |
-| GET    | `/api/admin/users`                     | `PageResult<AdminUser>`           |
-| PATCH  | `/api/admin/users/:id`                 | `AdminUser`                       |
-| GET    | `/api/admin/tags`                      | `AdminTag[]`                      |
-| POST   | `/api/admin/tags`                      | `AdminTag`                        |
-| PATCH  | `/api/admin/tags/:slug`                | `AdminTag`                        |
+| 方法   | 路径                                   | 返回                                |
+| ------ | -------------------------------------- | ----------------------------------- |
+| POST   | `/api/auth/login`                      | `AuthResult`                        |
+| POST   | `/api/auth/logout`                     | `{ "success": true }`               |
+| POST   | `/api/auth/logout-all`                 | `{ "success": true, "revoked": N }` |
+| GET    | `/api/session/me`                      | `AuthUser`                          |
+| POST   | `/api/uploads/images`                  | `UploadedImage`                     |
+| GET    | `/api/questions`                       | `PageResult<QuestionSummary>`       |
+| GET    | `/api/me/bookmarks`                    | `PageResult<QuestionSummary>`       |
+| GET    | `/api/questions/:id`                   | `QuestionDetail`                    |
+| POST   | `/api/questions`                       | `QuestionSummary`                   |
+| POST   | `/api/questions/:id/vote`              | `VoteResult`                        |
+| POST   | `/api/questions/:id/bookmark`          | `BookmarkResult`                    |
+| POST   | `/api/questions/:id/answers`           | `Answer`                            |
+| POST   | `/api/questions/:id/comments`          | `QuestionComment`                   |
+| POST   | `/api/answers/:id/vote`                | `VoteResult`                        |
+| POST   | `/api/answers/:id/accept`              | `AcceptAnswerResult`                |
+| POST   | `/api/answers/:id/comments`            | `QuestionComment`                   |
+| GET    | `/api/tags`                            | `Tag[]`                             |
+| GET    | `/api/users`                           | `UserProfile[]`                     |
+| GET    | `/api/users/:handle`                   | `UserProfile`                       |
+| GET    | `/api/me/follows`                      | `FollowStatus`                      |
+| POST   | `/api/users/:handle/follow`            | `FollowResult`                      |
+| POST   | `/api/tags/:slug/follow`               | `FollowResult`                      |
+| GET    | `/api/feed/following`                  | `PageResult<FollowingFeedItem>`     |
+| GET    | `/api/search`                          | `SearchResults`                     |
+| GET    | `/api/search/suggest`                  | `SearchSuggestionResult`            |
+| GET    | `/api/search/trending`                 | `TrendingSearchTerm[]`              |
+| GET    | `/api/community/overview`              | `CommunityOverview`                 |
+| GET    | `/api/projects/board`                  | `ProjectBoardSettings`              |
+| GET    | `/api/projects`                        | `PageResult<ProjectSummary>`        |
+| GET    | `/api/projects/:slug`                  | `ProjectDetail`                     |
+| GET    | `/api/projects/mine`                   | `MyProject[]`                       |
+| GET    | `/api/projects/mine/:id`               | `ProjectEditData`                   |
+| POST   | `/api/projects/:id/applications`       | `ProjectApplication`                |
+| GET    | `/api/projects/mine/:id/applications`  | `ProjectApplicationsWorkspace`      |
+| PATCH  | `/api/project-applications/:id`        | `ProjectApplication`                |
+| GET    | `/api/projects/mine/:id/updates`       | `ProjectUpdatesWorkspace`           |
+| POST   | `/api/projects/mine/:id/updates`       | `ProjectUpdate`                     |
+| PATCH  | `/api/project-updates/mine/:updateId`  | `ProjectUpdate`                     |
+| DELETE | `/api/project-updates/mine/:updateId`  | `ProjectUpdateDeleteResult`         |
+| POST   | `/api/projects`                        | `MyProject`                         |
+| PATCH  | `/api/projects/:id`                    | `MyProject`                         |
+| GET    | `/api/columns`                         | `PageResult<ColumnSummary>`         |
+| GET    | `/api/columns/:slug`                   | `ColumnDetail`                      |
+| GET    | `/api/my/columns`                      | `PageResult<ColumnWorkspaceItem>`   |
+| GET    | `/api/my/columns/:id`                  | `ColumnWorkspaceDetail`             |
+| POST   | `/api/my/columns`                      | `ColumnWorkspaceDetail`             |
+| PUT    | `/api/my/columns/:id`                  | `ColumnWorkspaceDetail`             |
+| PATCH  | `/api/my/columns/:id`                  | `ColumnWorkspaceItem`               |
+| DELETE | `/api/my/columns/:id`                  | `AdminDeleteResult`                 |
+| GET    | `/api/notifications`                   | `PageResult<NotificationItem>`      |
+| GET    | `/api/notifications/unread-count`      | `NotificationUnreadCount`           |
+| PATCH  | `/api/notifications/:id`               | `NotificationItem`                  |
+| POST   | `/api/notifications/read-all`          | `NotificationReadAllResult`         |
+| GET    | `/api/admin/overview`                  | `AdminOverview`                     |
+| GET    | `/api/admin/questions`                 | `PageResult<AdminQuestion>`         |
+| PATCH  | `/api/admin/questions/:id`             | `AdminQuestion`                     |
+| DELETE | `/api/admin/questions/:id`             | `AdminDeleteResult`                 |
+| GET    | `/api/admin/projects`                  | `AdminProjectsResult`               |
+| GET    | `/api/admin/projects/:id`              | `AdminProjectDetail`                |
+| GET    | `/api/admin/projects/:id/updates`      | `AdminProjectUpdatesWorkspace`      |
+| DELETE | `/api/admin/project-updates/:updateId` | `ProjectUpdateDeleteResult`         |
+| PATCH  | `/api/admin/projects/board`            | `ProjectBoardSettings`              |
+| PATCH  | `/api/admin/projects/:id`              | `AdminProject`                      |
+| DELETE | `/api/admin/projects/:id`              | `AdminDeleteResult`                 |
+| GET    | `/api/admin/columns`                   | `PageResult<AdminColumn>`           |
+| GET    | `/api/admin/columns/:id`               | `AdminColumnDetail`                 |
+| POST   | `/api/admin/columns`                   | `AdminColumnDetail`                 |
+| PUT    | `/api/admin/columns/:id`               | `AdminColumnDetail`                 |
+| PATCH  | `/api/admin/columns/:id`               | `AdminColumn`                       |
+| DELETE | `/api/admin/columns/:id`               | `AdminDeleteResult`                 |
+| GET    | `/api/admin/users`                     | `PageResult<AdminUser>`             |
+| PATCH  | `/api/admin/users/:id`                 | `AdminUser`                         |
+| GET    | `/api/admin/tags`                      | `AdminTag[]`                        |
+| POST   | `/api/admin/tags`                      | `AdminTag`                          |
+| PATCH  | `/api/admin/tags/:slug`                | `AdminTag`                          |
 
 登录请求:
 
@@ -484,9 +490,12 @@ curl -X POST http://127.0.0.1:8000/api/uploads/images \
 
 完整类型定义见 `src/api/types.ts`.
 
-## 主题与样式
+## 主题, 快捷键与样式
 
-颜色, 圆角, 阴影, 代码块与排版变量集中定义在 `src/assets/styles/base.css` 的 `body[data-theme='light']` 作用域. 主题通过 `data-theme` 切换, 当前仅开放浅色. 新增暗色时只需添加对应 token 块, 无需改动组件.
+颜色, 圆角, 阴影, 代码块与排版变量集中定义在 `src/assets/styles/base.css` 的 `body[data-theme='light']` 与 `body[data-theme='dark']` 作用域.
+
+- 支持浅色与深色两套主题, 首次访问自动跟随系统 `prefers-color-scheme`, 切换后持久化到 `localStorage`, 页面首屏渲染前同步写入 `data-theme` 避免闪烁.
+- 全局快捷键: `Ctrl+K` / `Cmd+K` 打开开发者命令面板 (页面跳转, 主题切换与全站实时搜索联想), `/` 快速聚焦搜索框, `Esc` 关闭弹层.
 
 核心色值:
 

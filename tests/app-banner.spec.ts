@@ -20,6 +20,7 @@ const meMock = vi.mocked(authApi.me)
 const stubs = {
   AppHeader: true,
   AppFooter: true,
+  CommandPalette: true,
   ToastHost: true,
   RouterView: true,
 }
