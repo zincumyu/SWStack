@@ -7,15 +7,29 @@ import { computed } from 'vue'
 import DOMPurify from 'dompurify'
 import { renderMarkdown } from '@/utils/markdown'
 
-const props = defineProps<{
-  source: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    source: string
+    demoteHeadings?: boolean
+    stripLeadingTitle?: string
+  }>(),
+  {
+    demoteHeadings: false,
+    stripLeadingTitle: undefined,
+  },
+)
 
 const html = computed(() =>
-  DOMPurify.sanitize(renderMarkdown(props.source), {
-    ADD_TAGS: ['button'],
-    ADD_ATTR: ['target', 'rel', 'type'],
-  }),
+  DOMPurify.sanitize(
+    renderMarkdown(props.source, {
+      demoteHeadings: props.demoteHeadings,
+      stripLeadingTitle: props.stripLeadingTitle,
+    }),
+    {
+      ADD_TAGS: ['button'],
+      ADD_ATTR: ['target', 'rel', 'type'],
+    },
+  ),
 )
 
 async function copyText(text: string): Promise<void> {

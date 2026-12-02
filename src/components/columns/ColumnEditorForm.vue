@@ -285,7 +285,7 @@
               <span>读者看到的样式</span>
             </div>
             <div class="preview-scroll">
-              <MarkdownRenderer v-if="form.body.trim()" :source="form.body" />
+              <MarkdownRenderer v-if="form.body.trim()" :source="form.body" demote-headings />
               <div v-else class="preview-empty">
                 <BookOpen :size="22" aria-hidden="true" />
                 输入正文后在这里预览.

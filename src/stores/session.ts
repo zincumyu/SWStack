@@ -90,6 +90,17 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
+  function expire(): boolean {
+    if (!user.value) {
+      return false
+    }
+    user.value = null
+    error.value = null
+    initialized.value = true
+    loading.value = false
+    return true
+  }
+
   return {
     user,
     loading,
@@ -101,5 +112,6 @@ export const useSessionStore = defineStore('session', () => {
     load,
     login,
     logout,
+    expire,
   }
 })

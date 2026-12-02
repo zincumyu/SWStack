@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="content-grid">
-      <main class="primary-column">
+      <div class="primary-column">
         <header class="page-heading">
           <div class="eyebrow">
             <span class="eyebrow-mark" aria-hidden="true" />
@@ -90,7 +90,7 @@
               />
             </div>
             <div v-else class="body-preview">
-              <MarkdownRenderer v-if="body.trim()" :source="body" />
+              <MarkdownRenderer v-if="body.trim()" :source="body" demote-headings />
               <p v-else class="preview-empty">还没有内容可以预览.</p>
             </div>
 
@@ -159,7 +159,7 @@
             </button>
           </div>
         </form>
-      </main>
+      </div>
 
       <aside class="sidebar-rail">
         <AskTipsCard />

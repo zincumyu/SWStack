@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="content-grid">
-      <main class="primary-column">
+      <div class="primary-column">
         <header class="page-heading">
           <div class="eyebrow">
             <span class="eyebrow-mark" aria-hidden="true" />
@@ -157,7 +157,7 @@
             />
           </template>
         </section>
-      </main>
+      </div>
 
       <aside class="sidebar-rail">
         <CommunityOverviewCard />

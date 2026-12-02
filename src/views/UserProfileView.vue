@@ -30,7 +30,7 @@
     </div>
 
     <div v-else class="content-grid">
-      <main class="primary-column">
+      <div class="primary-column">
         <section class="profile-header panel">
           <div class="profile-main">
             <UserAvatar :user="profile" :size="66" />
@@ -154,7 +154,7 @@
             </span>
           </RouterLink>
         </section>
-      </main>
+      </div>
 
       <aside class="sidebar-rail">
         <section class="panel badges-panel" aria-labelledby="badges-title">

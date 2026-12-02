@@ -9,6 +9,7 @@ export const useSearchAssistStore = defineStore('search-assist', () => {
   const trendingLoading = ref(false)
   const trendingError = ref<string | null>(null)
   let trendingPromise: Promise<void> | null = null
+  let generation = 0
 
   function loadTrending(force = false): Promise<void> {
     if (trendingPromise) {
@@ -18,25 +19,38 @@ export const useSearchAssistStore = defineStore('search-assist', () => {
       return Promise.resolve()
     }
 
+    const requestGeneration = ++generation
     trendingLoading.value = true
     trendingError.value = null
-    trendingPromise = searchApi
+    const request = searchApi
       .trending()
       .then((result) => {
+        if (requestGeneration !== generation) {
+          return
+        }
         trending.value = result
       })
       .catch((cause) => {
+        if (requestGeneration !== generation) {
+          return
+        }
         trendingError.value = getErrorMessage(cause)
       })
       .finally(() => {
+        if (requestGeneration !== generation) {
+          return
+        }
         trendingLoading.value = false
         trendingPromise = null
       })
 
-    return trendingPromise
+    trendingPromise = request
+    return request
   }
 
   function reset(): void {
+    generation += 1
+    trendingPromise = null
     trending.value = []
     trendingLoading.value = false
     trendingError.value = null

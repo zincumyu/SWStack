@@ -62,6 +62,41 @@ md.renderer.rules.link_open = (tokens, index, options, env, self) => {
   return defaultLinkOpen(tokens, index, options, env, self)
 }
 
-export function renderMarkdown(source: string): string {
-  return md.render(source)
+export interface RenderMarkdownOptions {
+  demoteHeadings?: boolean
+  stripLeadingTitle?: string
+}
+
+function stripDuplicateLeadingH1(source: string, title: string): string {
+  const trimmedTitle = title.trim()
+  if (!trimmedTitle) {
+    return source
+  }
+  const match = source.match(/^\s*#\s+(.+?)\s*(?:\r?\n|$)/)
+  if (!match) {
+    return source
+  }
+  const headingText = match[1].replace(/\s+#+\s*$/, '').trim()
+  if (headingText.toLowerCase() !== trimmedTitle.toLowerCase()) {
+    return source
+  }
+  return source.slice(match[0].length).replace(/^\s*\r?\n/, '')
+}
+
+function demoteHtmlHeadings(html: string): string {
+  return html.replace(
+    /<(\/?)h([1-6])(\b[^>]*)>/gi,
+    (_match, slash: string, level: string, rest: string) => {
+      const nextLevel = Math.min(6, Number(level) + 1)
+      return `<${slash}h${nextLevel}${rest}>`
+    },
+  )
+}
+
+export function renderMarkdown(source: string, options: RenderMarkdownOptions = {}): string {
+  const prepared = options.stripLeadingTitle
+    ? stripDuplicateLeadingH1(source, options.stripLeadingTitle)
+    : source
+  const rendered = md.render(prepared)
+  return options.demoteHeadings ? demoteHtmlHeadings(rendered) : rendered
 }

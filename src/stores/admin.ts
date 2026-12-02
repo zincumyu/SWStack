@@ -20,6 +20,7 @@ import type {
 import { getErrorMessage } from '@/utils/errors'
 import { useCommunityStore } from '@/stores/community'
 import { useProjectStore } from '@/stores/projects'
+import { useSearchAssistStore } from '@/stores/search-assist'
 import { useUserDirectoryStore } from '@/stores/users'
 
 export const useAdminStore = defineStore('admin', () => {
@@ -247,6 +248,7 @@ export const useAdminStore = defineStore('admin', () => {
     overview.value = null
     const communityStore = useCommunityStore()
     communityStore.invalidateTags()
+    useSearchAssistStore().reset()
     void communityStore.loadOverview(true)
     return created
   }
@@ -262,6 +264,7 @@ export const useAdminStore = defineStore('admin', () => {
       overview.value = null
       const communityStore = useCommunityStore()
       communityStore.invalidateTags()
+      useSearchAssistStore().reset()
       void communityStore.loadOverview(true)
       return updated
     } finally {

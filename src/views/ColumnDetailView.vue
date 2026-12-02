@@ -79,7 +79,11 @@
             <span class="panel-note">由社区作者创作与维护</span>
           </div>
           <div class="markdown-wrap">
-            <MarkdownRenderer :source="column.body" />
+            <MarkdownRenderer
+              :source="column.body"
+              demote-headings
+              :strip-leading-title="column.title"
+            />
           </div>
         </article>
 

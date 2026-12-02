@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <div class="content-grid">
-      <main class="primary-column">
+      <div class="primary-column">
         <nav class="breadcrumb" aria-label="面包屑">
           <RouterLink to="/tags">标签</RouterLink>
           <ChevronRight :size="12" aria-hidden="true" />
@@ -56,7 +56,7 @@
           :empty-title="`${tag?.name || slug} 还没有问题`"
           empty-description="成为第一个用这个标签提问的人."
         />
-      </main>
+      </div>
 
       <aside class="sidebar-rail">
         <CommunityOverviewCard />

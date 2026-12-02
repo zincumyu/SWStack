@@ -89,7 +89,7 @@
       </div>
 
       <div class="review-layout">
-        <main class="review-main">
+        <div class="review-main">
           <section class="panel project-hero" aria-labelledby="review-project-title">
             <div class="hero-cover">
               <img
@@ -207,7 +207,7 @@
               <span class="panel-caption">{{ reviewTarget.readme.length }} 字符</span>
             </div>
             <div class="readme-body">
-              <MarkdownRenderer :source="reviewTarget.readme" />
+              <MarkdownRenderer :source="reviewTarget.readme" demote-headings />
             </div>
           </section>
 
@@ -267,7 +267,7 @@
               </div>
             </section>
           </div>
-        </main>
+        </div>
 
         <aside class="review-side">
           <section class="panel action-panel" aria-labelledby="review-action-title">

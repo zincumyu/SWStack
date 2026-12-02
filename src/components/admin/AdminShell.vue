@@ -82,9 +82,9 @@
         </div>
       </aside>
 
-      <main class="admin-main">
+      <div class="admin-main">
         <RouterView />
-      </main>
+      </div>
     </div>
   </div>
 </template>
@@ -243,12 +243,12 @@ const route = useRoute()
   .admin-nav {
     overflow-x: auto;
     flex-direction: row;
-    padding: 4px;
-    scrollbar-width: none;
+    padding: 4px 4px 6px;
+    scrollbar-width: thin;
   }
 
   .admin-nav::-webkit-scrollbar {
-    display: none;
+    height: 4px;
   }
 
   .admin-nav-link {

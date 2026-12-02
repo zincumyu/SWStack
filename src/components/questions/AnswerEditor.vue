@@ -35,13 +35,14 @@
       <textarea
         v-model="draft"
         class="answer-textarea"
+        aria-labelledby="answer-editor-title"
         rows="11"
         placeholder="描述你的思路, 给出关键代码. 支持 Markdown 语法."
         :disabled="submitting"
       />
     </div>
     <div v-else class="editor-preview">
-      <MarkdownRenderer v-if="draft.trim()" :source="draft" />
+      <MarkdownRenderer v-if="draft.trim()" :source="draft" demote-headings />
       <p v-else class="preview-placeholder">还没有内容可以预览.</p>
     </div>
 

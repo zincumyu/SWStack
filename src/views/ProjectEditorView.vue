@@ -472,7 +472,7 @@
               />
             </div>
             <div v-else class="body-preview">
-              <MarkdownRenderer v-if="form.readme.trim()" :source="form.readme" />
+              <MarkdownRenderer v-if="form.readme.trim()" :source="form.readme" demote-headings />
               <p v-else class="preview-empty">还没有内容可以预览.</p>
             </div>
 

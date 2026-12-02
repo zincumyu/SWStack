@@ -202,7 +202,7 @@
               <span class="panel-note">由项目成员维护</span>
             </div>
             <div class="readme-body">
-              <MarkdownRenderer :source="project.readme" />
+              <MarkdownRenderer :source="project.readme" demote-headings />
             </div>
           </section>
 

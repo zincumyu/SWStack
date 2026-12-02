@@ -16,6 +16,26 @@ interface ApiEnvelope<T> {
 
 export const useMockApi = import.meta.env.VITE_USE_MOCK !== 'false'
 
+type UnauthorizedHandler = (url: string) => void
+let unauthorizedHandler: UnauthorizedHandler | null = null
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler
+}
+
+const SKIP_UNAUTHORIZED_URLS = new Set(['/auth/login', '/auth/logout', '/session/me'])
+
+function notifyUnauthorized(url: string): void {
+  if (!unauthorizedHandler) {
+    return
+  }
+  const normalized = url.split('?')[0] ?? url
+  if (SKIP_UNAUTHORIZED_URLS.has(normalized)) {
+    return
+  }
+  unauthorizedHandler(normalized)
+}
+
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 15000,
@@ -31,7 +51,14 @@ function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
 
 export async function request<T>(config: ApiRequestConfig): Promise<T> {
   if (useMockApi) {
-    return mockRequest<T>(config)
+    try {
+      return await mockRequest<T>(config)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        notifyUnauthorized(config.url)
+      }
+      throw error
+    }
   }
 
   try {
@@ -45,11 +72,12 @@ export async function request<T>(config: ApiRequestConfig): Promise<T> {
     return isEnvelope<T>(payload) ? payload.data : payload
   } catch (error) {
     if (axios.isAxiosError(error)) {
+      const status = error.response?.status ?? 500
       const payload = error.response?.data as { message?: string; detail?: string } | undefined
-      throw new ApiError(
-        payload?.message || payload?.detail || error.message || '请求失败',
-        error.response?.status ?? 500,
-      )
+      if (status === 401) {
+        notifyUnauthorized(config.url)
+      }
+      throw new ApiError(payload?.message || payload?.detail || error.message || '请求失败', status)
     }
     throw error
   }

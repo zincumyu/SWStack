@@ -487,13 +487,19 @@ async function submit(): Promise<void> {
 
 .password-toggle {
   display: inline-flex;
-  padding: 2px;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
+  border-radius: 3px;
   background: transparent;
   color: var(--text-faint);
 }
 
 .password-toggle:hover {
+  background: var(--surface-muted);
   color: var(--text-secondary);
 }
 
