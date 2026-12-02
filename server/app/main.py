@@ -25,6 +25,7 @@ from .routers import (
     tags,
     users,
 )
+from .security import LoginRateLimiter, cleanup_expired_sessions
 from .seed import seed_database
 
 
@@ -53,7 +54,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         Base.metadata.create_all(bind=engine)
         with session_factory() as db:
-            seed_database(db)
+            seed_database(db, seed_demo_accounts=settings.seed_demo_accounts)
+            cleanup_expired_sessions(db)
+            db.commit()
         yield
         engine.dispose()
 
@@ -61,19 +64,36 @@ def create_app(database_url: str | None = None) -> FastAPI:
         title="SWStack API",
         version="0.1.0",
         description="Minimum backend loop for the SWStack Vue frontend.",
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url="/redoc" if settings.docs_enabled else None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
         lifespan=lifespan,
     )
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = session_factory
+    app.state.login_rate_limiter = LoginRateLimiter(
+        max_attempts=settings.login_rate_limit_max,
+        window_seconds=settings.login_rate_limit_window,
+    )
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Accept", "Content-Type", "X-Requested-With"],
     )
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(

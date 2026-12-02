@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from ..models import Tag, TagFollow, User, UserFollow
@@ -61,9 +62,18 @@ def toggle_user_follow(
     )
     following = existing is None
     if following:
-        db.add(UserFollow(follower_id=user.id, followed_id=target.id))
+        db.execute(
+            sqlite_insert(UserFollow)
+            .values(follower_id=user.id, followed_id=target.id)
+            .on_conflict_do_nothing(index_elements=["follower_id", "followed_id"])
+        )
     else:
-        db.delete(existing)
+        db.execute(
+            delete(UserFollow).where(
+                UserFollow.follower_id == user.id,
+                UserFollow.followed_id == target.id,
+            )
+        )
     db.commit()
 
     incoming = db.scalar(
@@ -95,9 +105,18 @@ def toggle_tag_follow(
     )
     following = existing is None
     if following:
-        db.add(TagFollow(user_id=user.id, tag_id=tag.id))
+        db.execute(
+            sqlite_insert(TagFollow)
+            .values(user_id=user.id, tag_id=tag.id)
+            .on_conflict_do_nothing(index_elements=["user_id", "tag_id"])
+        )
     else:
-        db.delete(existing)
+        db.execute(
+            delete(TagFollow).where(
+                TagFollow.user_id == user.id,
+                TagFollow.tag_id == tag.id,
+            )
+        )
     db.commit()
 
     incoming = db.scalar(
@@ -118,7 +137,7 @@ def following_feed(
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    requested_page = max(1, coerce_int(page, 1))
+    requested_page = min(1_000_000, max(1, coerce_int(page, 1)))
     page_size = min(24, max(1, coerce_int(pageSize, 12)))
 
     followed_user_ids = set(

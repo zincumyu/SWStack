@@ -12,6 +12,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .models import (
@@ -496,14 +497,14 @@ def _ago(now: datetime, offset: dict[str, int]) -> datetime:
     )
 
 
-def seed_database(db: Session) -> None:
+def seed_database(db: Session, *, seed_demo_accounts: bool = True) -> None:
     if db.scalar(select(func.count(User.id))) > 0:
         return
 
     now = datetime.now(timezone.utc)
     account_emails = {
-        "luxing": ("admin@swstack.dev", "admin123"),
-        "suhe": ("student@swstack.dev", "student123"),
+        "luxing": ("admin@swstack.dev", "admin123" if seed_demo_accounts else ""),
+        "suhe": ("student@swstack.dev", "student123" if seed_demo_accounts else ""),
     }
     column_writers = {"chenmo", "linyi", "zhaoqing", "jiangran", "shenyan"}
 
@@ -621,8 +622,8 @@ def seed_database(db: Session) -> None:
     for slug in SEED_FOLLOWS["tags"]:
         db.add(TagFollow(user_id=student.id, tag_id=tags[slug].id))
 
-    # Mirrors the three seeded notifications for the demo student in
-    # src/mocks/notifications.ts.
+    # Seed three notifications for the demo student pointing only to live
+    # implemented routes in the real FastAPI slice.
     for type, title, body, link, read, offset in (
         (
             "question_answered",
@@ -633,18 +634,18 @@ def seed_database(db: Session) -> None:
             {"hours": 3},
         ),
         (
-            "project_approved",
-            "项目已通过审核",
-            "你的项目 CampusFlow 已通过审核并上线.",
-            "/projects/campus-flow",
+            "question_answered",
+            "关注标签有热门讨论",
+            "Vue 3 组合式 API 状态拆分讨论收到新的高票回答.",
+            "/questions/101",
             False,
             {"days": 2},
         ),
         (
-            "project_rejected",
-            "项目未通过审核",
-            "你的项目 CampusFlow 未通过审核. 审核备注: 封面截图不清晰, 请补充运行截图后重新提交.",
-            "/my/projects",
+            "question_answered",
+            "欢迎来到 SWStack 关注动态",
+            "你已关注 3 位校园开发者与 3 个技术标签, 随时在关注动态查看最新问题.",
+            "/following",
             True,
             {"days": 14},
         ),
@@ -661,4 +662,8 @@ def seed_database(db: Session) -> None:
             )
         )
 
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # Another worker seeded the database concurrently during startup.
+        db.rollback()

@@ -6,7 +6,7 @@ factory, which lets tests build isolated apps against temporary databases.
 
 from __future__ import annotations
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.engine.url import make_url
 from sqlalchemy.orm import Session, sessionmaker
@@ -27,7 +27,19 @@ def create_engine_for_url(database_url: str) -> Engine:
     if is_memory:
         engine_options["poolclass"] = StaticPool
 
-    return create_engine(database_url, **engine_options)
+    engine = create_engine(database_url, **engine_options)
+
+    if is_sqlite:
+        @event.listens_for(engine, "connect")
+        def _configure_sqlite(dbapi_connection, _connection_record) -> None:
+            cursor = dbapi_connection.cursor()
+            try:
+                cursor.execute("PRAGMA foreign_keys=ON")
+                cursor.execute("PRAGMA busy_timeout=5000")
+            finally:
+                cursor.close()
+
+    return engine
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:

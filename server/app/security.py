@@ -7,14 +7,18 @@ opaque random token for sessions. Session tokens are stored hashed in SQLite.
 from __future__ import annotations
 
 import base64
+from collections import deque
 import hashlib
 import hmac
+import math
 import secrets
+from threading import Lock
+import time
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .config import (
@@ -35,6 +39,50 @@ def hash_password(password: str) -> str:
     salt_b64 = base64.b64encode(salt).decode("ascii")
     digest_b64 = base64.b64encode(derived).decode("ascii")
     return f"pbkdf2_sha256${PBKDF2_ITERATIONS}${salt_b64}${digest_b64}"
+
+
+DUMMY_PASSWORD_HASH = hash_password("swstack-dummy-timing-shield-not-a-real-secret")
+
+
+class LoginRateLimiter:
+    """Thread-safe sliding-window login rate limiter keyed by client IP and email."""
+
+    def __init__(self, max_attempts: int = 10, window_seconds: int = 60) -> None:
+        self._max_attempts = max(1, max_attempts)
+        self._window_seconds = max(1, window_seconds)
+        self._attempts: dict[str, deque[float]] = {}
+        self._lock = Lock()
+
+    def _prune(self, bucket: deque[float], now: float) -> None:
+        cutoff = now - self._window_seconds
+        while bucket and bucket[0] <= cutoff:
+            bucket.popleft()
+
+    def check_retry_after(self, key: str) -> int | None:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._attempts.get(key)
+            if not bucket:
+                return None
+            self._prune(bucket, now)
+            if not bucket:
+                self._attempts.pop(key, None)
+                return None
+            if len(bucket) >= self._max_attempts:
+                retry_after = math.ceil(self._window_seconds - (now - bucket[0]))
+                return max(1, retry_after)
+            return None
+
+    def record_failure(self, key: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._attempts.setdefault(key, deque())
+            self._prune(bucket, now)
+            bucket.append(now)
+
+    def clear(self, key: str) -> None:
+        with self._lock:
+            self._attempts.pop(key, None)
 
 
 def verify_password(password: str, stored: str | None) -> bool:
@@ -80,6 +128,16 @@ def revoke_session(db: Session, token: str | None) -> None:
     )
     if session:
         db.delete(session)
+
+
+def revoke_all_user_sessions(db: Session, user_id: int) -> int:
+    result = db.execute(delete(AppSession).where(AppSession.user_id == user_id))
+    return int(result.rowcount or 0)
+
+
+def cleanup_expired_sessions(db: Session) -> int:
+    result = db.execute(delete(AppSession).where(AppSession.expires_at <= utcnow()))
+    return int(result.rowcount or 0)
 
 
 def _as_utc(value: datetime) -> datetime:

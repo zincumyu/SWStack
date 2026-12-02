@@ -40,6 +40,10 @@ def _read_sort(value: str | None) -> str:
     return "newest" if value == "newest" else "relevance"
 
 
+MAX_QUERY_LEN = 80
+MAX_PAGE = 1_000_000
+
+
 @router.get("/search/suggest")
 def suggest(
     q: str | None = None,
@@ -47,7 +51,7 @@ def suggest(
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    keyword = (q or "").strip()
+    keyword = (q or "").strip()[:MAX_QUERY_LEN]
     normalized = keyword.lower()
     max_items = min(10, max(1, coerce_int(limit, 8)))
     if not normalized:
@@ -153,11 +157,11 @@ def search(
     user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    keyword = (q or "").strip()
+    keyword = (q or "").strip()[:MAX_QUERY_LEN]
     normalized = keyword.lower()
     search_type = _read_type(type)
     search_sort = _read_sort(sort)
-    requested_page = max(1, coerce_int(page, 1))
+    requested_page = min(MAX_PAGE, max(1, coerce_int(page, 1)))
     requested_page_size = min(20, max(1, coerce_int(pageSize, 8)))
     preview_size = 4
 
