@@ -1,22 +1,14 @@
-# 贡献指南
+# 参与贡献
 
-## 环境要求
+## 开发与提交前检查
 
-- Node.js 20.19+ 或 22.12+, 推荐 22 LTS
-- npm >= 10
-
-## 本地开发
+环境要求：Node.js 20.19+ / 22.12+（推荐 22 LTS）、npm >= 10。
 
 ```bash
 npm install
 npm run dev
-```
 
-默认使用 Mock 数据. 对接 FastAPI 时参考 `README.md` 的切换说明.
-
-## 提交前检查
-
-```bash
+# 提交前请确认以下检查全部通过
 npm run lint
 npm run format:check
 npm run typecheck
@@ -24,17 +16,10 @@ npm test
 npm run build
 ```
 
-代码风格由 ESLint (flat config) 与 Prettier 约束, 提交前可执行 `npm run format` 自动格式化.
+若改动了 `server/`，另在 `server/` 目录执行 `uv run pytest`。
 
-## 分支与提交
+## 协作约定
 
-- 从 `main` 创建短生命周期分支
-- 不提交 `.env`, 真实密钥, `node_modules` 或 `dist`.
-- 不要把你的隐私信息交上来!!!
-
-## Pull Request
-
-- 说明改动内容与验证方式.
-- UI 改动附上桌面端和移动端截图.
-- 确保 GitHub Actions 的 `CI` 工作流通过.
-- 关联相关 Issue.
+- 从 `main` 切出短生命周期分支，提交前可执行 `npm run format` 自动格式化。
+- 严禁提交 `.env`、密钥、个人隐私信息、`node_modules` 或 `dist`。
+- PR 说明改动与验证方式，涉及 UI 改动请附桌面与移动端截图。

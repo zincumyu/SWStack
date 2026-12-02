@@ -1,45 +1,26 @@
-# Browser audit scripts
+# 端到端与页面巡检脚本
 
-Standalone Chrome DevTools Protocol scripts used for the UI audit in
-`../UI_AUDIT_REPORT.md`. They are not part of the CI pipeline: each one
-needs a running app and a headless Chrome with remote debugging enabled.
+基于 Chrome DevTools Protocol 的独立浏览器脚本（不纳入 CI，需本地启动应用与带调试端口的无头 Chrome）。
 
-## Requirements
+## 准备与运行
 
 ```bash
 python -m pip install requests websocket-client pillow
-```
-
-```bash
-# app, mock mode by default
+# 启动前端 (Mock 或 VITE_USE_MOCK=false 接真实后端)
 cd .. && npm run dev -- --port 5173
-# or against the real backend: VITE_USE_MOCK=false npm run dev
-
-# headless Chrome with a dedicated debugging port
+# 启动无头 Chrome
 chrome --headless --remote-debugging-port=9225 --user-data-dir=%TEMP%/swstack-cdp
+# 运行脚本
+cd e2e && python -I smoke.py
 ```
 
-## Usage
+| 脚本                  | 用途                                 |
+| --------------------- | ------------------------------------ |
+| `smoke.py`            | 真实 FastAPI 后端核心流程端到端冒烟  |
+| `ui_audit.py`         | 全路由桌面/移动截图与布局溢出巡检    |
+| `ui_a11y.py`          | 地标、标题层级与表单标签无障碍扫描   |
+| `ui_mobile_all.py`    | 全量已登录路由移动端遍历检查         |
+| `ui_states.py`        | 空态、错误态、表单校验与关键交互验证 |
+| `ui_check_filters.py` | 验证筛选与排序结果变化               |
 
-Run from this directory so `smoke.py` resolves as a local module.
-
-| Script                | Purpose                                                   |
-| --------------------- | --------------------------------------------------------- |
-| `smoke.py`            | Core journeys against the real FastAPI backend            |
-| `ui_audit.py`         | Screenshots, layout metrics and overflow checks per route |
-| `ui_a11y.py`          | Accessibility inventory: landmarks, headings, labels      |
-| `ui_mobile_all.py`    | Mobile sweep of every authenticated route                 |
-| `ui_states.py`        | Empty, error, validation and responsive states            |
-| `ui_check_filters.py` | Verifies filters and sorting actually change results      |
-
-```bash
-cd e2e
-python -I smoke.py
-```
-
-`APP_URL` and `CDP_URL` override the defaults (`http://127.0.0.1:5173` and
-`http://127.0.0.1:9225`). Results are written to the OS temp directory, not
-into the repository.
-
-The scripts sign in with the seeded demo accounts documented in
-`../server/README.md`. They assume mock mode unless `VITE_USE_MOCK=false`.
+可通过 `APP_URL`、`CDP_URL` 覆盖默认地址，输出写入系统临时目录。
