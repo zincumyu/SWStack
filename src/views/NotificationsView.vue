@@ -431,12 +431,12 @@ onMounted(() => {
 }
 
 .notification-row.unread {
-  background: #fffaf4;
-  box-shadow: inset 2px 0 0 var(--brand);
+  background: var(--unread-bg);
+  box-shadow: inset 3px 0 0 var(--brand);
 }
 
 .notification-row.unread:hover {
-  background: #fff6ec;
+  background: var(--unread-hover);
 }
 
 .type-icon {
@@ -447,24 +447,28 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 5px;
   background: var(--surface-subtle);
   color: var(--text-muted);
 }
 
-.type-icon.project_approved {
-  border-color: #cfe4d7;
-  background: var(--accepted-bg);
+.type-icon.project_approved,
+.type-icon.project_application_accepted,
+.type-icon.answer_accepted {
+  border-color: var(--tint-success-border);
+  background: var(--tint-success-bg);
   color: var(--accepted);
 }
 
-.type-icon.project_rejected {
-  border-color: #e8cfcf;
-  background: #fbf1f1;
+.type-icon.project_rejected,
+.type-icon.project_application_rejected {
+  border-color: var(--tint-danger-border);
+  background: var(--tint-danger-bg);
   color: var(--danger);
 }
 
-.type-icon.column_access_granted {
+.type-icon.column_access_granted,
+.type-icon.project_application_received {
   border-color: var(--brand-border);
   background: var(--brand-soft);
   color: var(--brand-hover);
@@ -477,33 +481,16 @@ onMounted(() => {
 }
 
 .type-icon.column_unpublished {
-  border-color: #eeddb6;
-  background: #fdf7e8;
-  color: #946200;
+  border-color: var(--tint-warning-border);
+  background: var(--tint-warning-bg);
+  color: var(--tint-warning-text);
 }
 
-.type-icon.question_answered {
-  border-color: #d3e5f2;
-  background: #eaf3fa;
+.type-icon.question_answered,
+.type-icon.comment_received {
+  border-color: var(--tint-info-border);
+  background: var(--tint-info-bg);
   color: var(--link);
-}
-
-.type-icon.project_application_received {
-  border-color: var(--brand-border);
-  background: var(--brand-soft);
-  color: var(--brand-hover);
-}
-
-.type-icon.project_application_accepted {
-  border-color: #cfe4d7;
-  background: var(--accepted-bg);
-  color: var(--accepted);
-}
-
-.type-icon.project_application_rejected {
-  border-color: #e8cfcf;
-  background: #fbf1f1;
-  color: var(--danger);
 }
 
 .notification-copy {

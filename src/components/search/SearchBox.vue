@@ -688,33 +688,33 @@ defineExpose({ focus, blur })
 }
 
 .option-icon.question {
-  border-color: #ccd9e4;
-  background: #f2f7fb;
-  color: #4d6f8b;
+  border-color: var(--tint-info-border);
+  background: var(--tint-info-bg);
+  color: var(--tint-info-text);
 }
 
 .option-icon.project {
-  border-color: #c5d9d0;
-  background: #f1f8f4;
-  color: #3d6f59;
+  border-color: var(--tint-success-border);
+  background: var(--tint-success-bg);
+  color: var(--accepted);
 }
 
 .option-icon.column {
-  border-color: #ead9c8;
-  background: #fbf6f1;
-  color: #85613f;
+  border-color: var(--tint-warning-border);
+  background: var(--tint-warning-bg);
+  color: var(--tint-warning-text);
 }
 
 .option-icon.tag {
-  border-color: #ccdce7;
+  border-color: var(--tint-info-border);
   background: var(--tag-bg);
   color: var(--tag-text);
 }
 
 .option-icon.user {
-  border-color: #d7d0df;
-  background: #f7f3fa;
-  color: #675b76;
+  border-color: var(--tint-violet-border);
+  background: var(--tint-violet-bg);
+  color: var(--tint-violet-text);
 }
 
 .option-icon.recent,

@@ -582,21 +582,21 @@ watchEffect(() => {
 }
 
 .medal-badge.tone-gold {
-  border-color: #e7c988;
-  background: #fffaf0;
-  color: #8a5b09;
+  border-color: var(--tint-warning-border);
+  background: var(--tint-warning-bg);
+  color: var(--tint-warning-text);
 }
 
 .medal-badge.tone-silver {
-  border-color: #ced4da;
-  background: #f8f9fa;
-  color: #59636c;
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
 }
 
 .medal-badge.tone-bronze {
-  border-color: #dec1a3;
-  background: #fdf8f2;
-  color: #83542b;
+  border-color: var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-hover);
 }
 
 .profile-loading {

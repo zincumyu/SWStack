@@ -539,9 +539,9 @@ async function submit(): Promise<void> {
   align-items: center;
   gap: 7px;
   padding: 8px 9px;
-  border: 1px solid #e5c1c1;
-  border-radius: 3px;
-  background: #fff7f7;
+  border: 1px solid var(--tint-danger-border);
+  border-radius: 4px;
+  background: var(--tint-danger-bg);
   color: var(--danger);
   font-size: 11px;
 }

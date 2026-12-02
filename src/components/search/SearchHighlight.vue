@@ -53,9 +53,9 @@ const parts = computed<TextPart[]>(() => {
 
 <style scoped>
 .search-mark {
-  padding: 0 1px;
-  border-radius: 1px;
-  background: #ffedcf;
-  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
 }
 </style>

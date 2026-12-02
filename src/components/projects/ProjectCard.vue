@@ -153,10 +153,10 @@ const detailTarget = computed<RouteLocationRaw>(() => ({
   right: 9px;
   z-index: 2;
   padding: 2px 6px;
-  border: 1px solid #e8d6b4;
-  border-radius: 2px;
-  background: #fffaf0;
-  color: #87611e;
+  border: 1px solid var(--tint-warning-border);
+  border-radius: 3px;
+  background: var(--tint-warning-bg);
+  color: var(--tint-warning-text);
   font-size: 9px;
   line-height: 1.25;
   pointer-events: none;
@@ -254,9 +254,9 @@ const detailTarget = computed<RouteLocationRaw>(() => ({
 }
 
 .need-chip.teammates {
-  border-color: #cbdbe5;
-  background: #f1f7fa;
-  color: #3e6c85;
+  border-color: var(--tint-info-border);
+  background: var(--tint-info-bg);
+  color: var(--tint-info-text);
 }
 
 .need-none {
