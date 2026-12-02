@@ -13,15 +13,23 @@
       关注动态
       <span class="entry-hint">来自关注的人与标签</span>
     </RouterLink>
+    <RouterLink
+      class="feed-entry-link"
+      :class="{ active: active === 'bookmarks' }"
+      :to="{ name: 'bookmarks' }"
+    >
+      <Bookmark :size="14" />
+      我的收藏
+    </RouterLink>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { MessageSquareText, Rss } from 'lucide-vue-next'
+import { Bookmark, MessageSquareText, Rss } from 'lucide-vue-next'
 
 withDefaults(
   defineProps<{
-    active: 'latest' | 'following'
+    active: 'latest' | 'following' | 'bookmarks'
   }>(),
   {},
 )

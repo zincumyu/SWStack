@@ -3,24 +3,34 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from ..models import (
     Answer,
+    AnswerComment,
     AnswerVote,
     Bookmark,
     Question,
+    QuestionComment,
     QuestionVote,
     Tag,
     utcnow,
 )
-from ..schemas import BookmarkInput, CreateAnswerInput, CreateQuestionInput, VoteInput
+from ..schemas import (
+    BookmarkInput,
+    CreateAnswerInput,
+    CreateCommentInput,
+    CreateQuestionInput,
+    VoteInput,
+)
 from ..security import get_current_user, get_db, get_optional_user
 from .notifications import notify
 from ..serializers import (
     answer_payload,
     answer_score_map,
+    comment_payload,
     question_detail,
     question_score_map,
     question_summary,
@@ -47,6 +57,11 @@ def _validate_vote(value: int) -> int:
     return value
 
 
+MAX_PAGE = 1_000_000
+MAX_QUERY_LEN = 80
+MAX_TAG_LEN = 32
+
+
 @router.get("/questions")
 def list_questions(
     page: str | None = None,
@@ -56,10 +71,10 @@ def list_questions(
     q: str | None = None,
     db: Session = Depends(get_db),
 ) -> dict:
-    requested_page = max(1, coerce_int(page, 1))
+    requested_page = min(MAX_PAGE, max(1, coerce_int(page, 1)))
     page_size = min(30, max(1, coerce_int(pageSize, 8)))
-    keyword = (q or "").strip()
-    tag_slug = (tag or "").strip()
+    keyword = (q or "").strip()[:MAX_QUERY_LEN]
+    tag_slug = (tag or "").strip()[:MAX_TAG_LEN]
 
     items = [
         question
@@ -153,7 +168,8 @@ def create_question(
 
     selected_tags: list[Tag] = []
     seen_slugs: set[str] = set()
-    for slug in requested_tags[:5]:
+    for raw_slug in requested_tags[:5]:
+        slug = raw_slug[:MAX_TAG_LEN]
         if slug in seen_slugs:
             continue
         seen_slugs.add(slug)
@@ -162,17 +178,24 @@ def create_question(
             # The mock accepts free-form tag slugs on questions without adding
             # them to the public tag directory; a hidden row gives us the same
             # behavior while keeping a relational tag reference.
-            tag = Tag(
-                slug=slug,
-                name=slug,
-                description="",
-                base_question_count=0,
-                weekly_count=0,
-                base_follower_count=0,
-                status="hidden",
+            # Use ON CONFLICT DO NOTHING so concurrent questions with the same
+            # new custom tag never fail with a UNIQUE constraint 500.
+            db.execute(
+                sqlite_insert(Tag)
+                .values(
+                    slug=slug,
+                    name=slug,
+                    description="",
+                    base_question_count=0,
+                    weekly_count=0,
+                    base_follower_count=0,
+                    status="hidden",
+                )
+                .on_conflict_do_nothing(index_elements=["slug"])
             )
-            db.add(tag)
-            db.flush()
+            tag = db.scalar(select(Tag).where(Tag.slug == slug))
+            if tag is None:
+                raise HTTPException(status_code=500, detail="无法创建标签")
         selected_tags.append(tag)
 
     timestamp = utcnow()
@@ -212,19 +235,22 @@ def vote_question(
     value = _validate_vote(payload.value)
     question = get_public_question(db, question_id)
 
-    vote = db.scalar(
-        select(QuestionVote).where(
-            QuestionVote.user_id == user.id,
-            QuestionVote.question_id == question.id,
-        )
-    )
     if value == 0:
-        if vote is not None:
-            db.delete(vote)
-    elif vote is None:
-        db.add(QuestionVote(user_id=user.id, question_id=question.id, value=value))
+        db.execute(
+            delete(QuestionVote).where(
+                QuestionVote.user_id == user.id,
+                QuestionVote.question_id == question.id,
+            )
+        )
     else:
-        vote.value = value
+        db.execute(
+            sqlite_insert(QuestionVote)
+            .values(user_id=user.id, question_id=question.id, value=value)
+            .on_conflict_do_update(
+                index_elements=["user_id", "question_id"],
+                set_={"value": value},
+            )
+        )
     db.commit()
 
     score = question.base_score
@@ -243,21 +269,30 @@ def bookmark_question(
     db: Session = Depends(get_db),
 ) -> dict:
     question = get_public_question(db, question_id)
-    existing = db.scalar(
-        select(Bookmark).where(
-            Bookmark.user_id == user.id,
-            Bookmark.question_id == question.id,
-        )
-    )
     if payload is not None and payload.bookmarked is not None:
         desired = payload.bookmarked
     else:
+        existing = db.scalar(
+            select(Bookmark).where(
+                Bookmark.user_id == user.id,
+                Bookmark.question_id == question.id,
+            )
+        )
         desired = existing is None
 
-    if desired and existing is None:
-        db.add(Bookmark(user_id=user.id, question_id=question.id))
-    elif not desired and existing is not None:
-        db.delete(existing)
+    if desired:
+        db.execute(
+            sqlite_insert(Bookmark)
+            .values(user_id=user.id, question_id=question.id)
+            .on_conflict_do_nothing(index_elements=["user_id", "question_id"])
+        )
+    else:
+        db.execute(
+            delete(Bookmark).where(
+                Bookmark.user_id == user.id,
+                Bookmark.question_id == question.id,
+            )
+        )
     db.commit()
     return {"bookmarked": desired}
 
@@ -316,19 +351,22 @@ def vote_answer(
     if parent is None or parent.status != "published":
         raise HTTPException(status_code=404, detail="没有找到这个回答")
 
-    vote = db.scalar(
-        select(AnswerVote).where(
-            AnswerVote.user_id == user.id,
-            AnswerVote.answer_id == answer.id,
-        )
-    )
     if value == 0:
-        if vote is not None:
-            db.delete(vote)
-    elif vote is None:
-        db.add(AnswerVote(user_id=user.id, answer_id=answer.id, value=value))
+        db.execute(
+            delete(AnswerVote).where(
+                AnswerVote.user_id == user.id,
+                AnswerVote.answer_id == answer.id,
+            )
+        )
     else:
-        vote.value = value
+        db.execute(
+            sqlite_insert(AnswerVote)
+            .values(user_id=user.id, answer_id=answer.id, value=value)
+            .on_conflict_do_update(
+                index_elements=["user_id", "answer_id"],
+                set_={"value": value},
+            )
+        )
     db.commit()
 
     rows = db.execute(
@@ -336,3 +374,160 @@ def vote_answer(
     ).all()
     score = answer.base_score + sum(int(row[0]) for row in rows)
     return {"score": score, "viewerVote": value}
+
+
+@router.post("/answers/{answer_id}/accept")
+def accept_answer(
+    answer_id: int,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    answer = db.get(Answer, answer_id)
+    if answer is None:
+        raise HTTPException(status_code=404, detail="没有找到这个回答")
+    parent = db.get(Question, answer.question_id)
+    if parent is None or parent.status != "published":
+        raise HTTPException(status_code=404, detail="没有找到这个回答")
+    if parent.author_id != user.id and user.role != "admin":
+        raise HTTPException(status_code=403, detail="只有提问者或管理员可以采纳回答")
+
+    next_accepted = not bool(answer.accepted)
+    db.execute(
+        update(Answer)
+        .where(Answer.question_id == parent.id)
+        .values(accepted=False)
+        .execution_options(synchronize_session="fetch")
+    )
+    answer.accepted = next_accepted
+    timestamp = utcnow()
+    parent.last_activity_at = timestamp
+    if next_accepted and answer.author_id != user.id:
+        notify(
+            db,
+            answer.author_id,
+            type="answer_accepted",
+            title="你的回答已被采纳",
+            body=f"{user.name} 采纳了你在问题「{parent.title}」中的回答.",
+            link=f"/questions/{parent.id}#answer-{answer.id}",
+            created_at=timestamp,
+        )
+    db.commit()
+    return {
+        "answerId": answer.id,
+        "accepted": next_accepted,
+        "hasAcceptedAnswer": next_accepted,
+    }
+
+
+@router.post("/questions/{question_id}/comments")
+def create_question_comment(
+    question_id: int,
+    payload: CreateCommentInput,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    question = get_public_question(db, question_id)
+    body = payload.body.strip()
+    if len(body) < 5 or len(body) > 600:
+        raise HTTPException(status_code=422, detail="评论长度需在 5 到 600 个字符之间")
+
+    timestamp = utcnow()
+    comment = QuestionComment(
+        question_id=question.id,
+        author_id=user.id,
+        body=body,
+        created_at=timestamp,
+    )
+    db.add(comment)
+    question.last_activity_at = timestamp
+    if question.author_id != user.id:
+        notify(
+            db,
+            question.author_id,
+            type="comment_received",
+            title="你的问题收到新评论",
+            body=f"{user.name} 评论了你的问题: {question.title}.",
+            link=f"/questions/{question.id}",
+            created_at=timestamp,
+        )
+    db.commit()
+    db.refresh(comment)
+    return comment_payload(comment)
+
+
+@router.post("/answers/{answer_id}/comments")
+def create_answer_comment(
+    answer_id: int,
+    payload: CreateCommentInput,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    answer = db.get(Answer, answer_id)
+    if answer is None:
+        raise HTTPException(status_code=404, detail="没有找到这个回答")
+    parent = db.get(Question, answer.question_id)
+    if parent is None or parent.status != "published":
+        raise HTTPException(status_code=404, detail="没有找到这个回答")
+
+    body = payload.body.strip()
+    if len(body) < 5 or len(body) > 600:
+        raise HTTPException(status_code=422, detail="评论长度需在 5 到 600 个字符之间")
+
+    timestamp = utcnow()
+    comment = AnswerComment(
+        answer_id=answer.id,
+        author_id=user.id,
+        body=body,
+        created_at=timestamp,
+    )
+    db.add(comment)
+    parent.last_activity_at = timestamp
+    if answer.author_id != user.id:
+        notify(
+            db,
+            answer.author_id,
+            type="comment_received",
+            title="你的回答收到新评论",
+            body=f"{user.name} 评论了你在「{parent.title}」中的回答.",
+            link=f"/questions/{parent.id}#answer-{answer.id}",
+            created_at=timestamp,
+        )
+    db.commit()
+    db.refresh(comment)
+    return comment_payload(comment)
+
+
+@router.get("/me/bookmarks")
+def list_my_bookmarks(
+    page: str | None = None,
+    pageSize: str | None = None,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    requested_page = min(MAX_PAGE, max(1, coerce_int(page, 1)))
+    page_size = min(30, max(1, coerce_int(pageSize, 12)))
+
+    saved_ids = set(
+        db.scalars(
+            select(Bookmark.question_id).where(Bookmark.user_id == user.id)
+        ).all()
+    )
+    items = [
+        question
+        for question in all_public_questions(db)
+        if question.id in saved_ids
+    ]
+    items.sort(key=lambda item: item.last_activity_at, reverse=True)
+    total = len(items)
+    start = (requested_page - 1) * page_size
+    question_scores = question_score_map(db)
+    tag_counts = tag_follower_count_map(db)
+    return {
+        "items": [
+            question_summary(question, question_scores, tag_counts)
+            for question in items[start : start + page_size]
+        ],
+        "total": total,
+        "page": requested_page,
+        "pageSize": page_size,
+    }

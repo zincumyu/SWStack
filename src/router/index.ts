@@ -148,6 +148,12 @@ const router = createRouter({
       meta: { title: '关注动态', requiresAuth: true },
     },
     {
+      path: '/bookmarks',
+      name: 'bookmarks',
+      component: () => import('@/views/BookmarksView.vue'),
+      meta: { title: '我的收藏', requiresAuth: true },
+    },
+    {
       path: '/notifications',
       name: 'notifications',
       component: () => import('@/views/NotificationsView.vue'),

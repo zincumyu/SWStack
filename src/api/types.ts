@@ -83,6 +83,16 @@ export interface CreateAnswerInput {
   body: string
 }
 
+export interface CreateCommentInput {
+  body: string
+}
+
+export interface AcceptAnswerResult {
+  answerId: number
+  accepted: boolean
+  hasAcceptedAnswer: boolean
+}
+
 export interface CreateQuestionInput {
   title: string
   body: string
@@ -502,6 +512,8 @@ export type NotificationType =
   | 'column_access_revoked'
   | 'column_unpublished'
   | 'question_answered'
+  | 'answer_accepted'
+  | 'comment_received'
   | 'project_application_received'
   | 'project_application_accepted'
   | 'project_application_rejected'

@@ -35,7 +35,7 @@
     </div>
 
     <div v-else class="content-grid detail-grid">
-      <main class="primary-column">
+      <div class="primary-column">
         <article class="panel question-post">
           <header class="question-head">
             <h1>{{ question.title }}</h1>
@@ -69,29 +69,24 @@
             />
 
             <div class="post-main">
-              <MarkdownRenderer :source="question.body" />
+              <MarkdownRenderer :source="question.body" demote-headings />
 
               <div class="post-tags">
                 <TagChip v-for="tag in question.tags" :key="tag.slug" :tag="tag" size="lg" />
               </div>
 
-              <CommentList :comments="question.comments" />
+              <CommentList
+                :comments="question.comments"
+                :can-comment="sessionStore.isAuthenticated"
+                :submitting="questionCommentBusy"
+                @submit="handleQuestionComment"
+              />
 
               <div class="post-footer">
                 <div class="post-actions">
                   <button class="post-action" type="button" @click="shareQuestion">
                     <Share2 :size="14" />
                     分享
-                  </button>
-                  <button
-                    class="post-action"
-                    :class="{ active: following }"
-                    type="button"
-                    :aria-pressed="following"
-                    @click="toggleFollow"
-                  >
-                    <BellPlus :size="14" />
-                    {{ following ? '已关注' : '关注' }}
                   </button>
                 </div>
 
@@ -163,7 +158,14 @@
             v-for="answer in answersSorted"
             :key="answer.id"
             :answer="answer"
+            :voting="store.isAnswerVoting(answer.id)"
+            :can-accept="canAcceptAnswers"
+            :accepting="store.acceptBusyId === answer.id"
+            :can-comment="sessionStore.isAuthenticated"
+            :commenting="answerCommentBusyId === answer.id"
             @vote="handleAnswerVote"
+            @accept="handleAcceptAnswer"
+            @comment="handleAnswerComment"
           />
         </section>
 
@@ -184,7 +186,7 @@
           </div>
           <RouterLink class="btn btn-primary btn-sm" :to="loginLink">登录</RouterLink>
         </div>
-      </main>
+      </div>
 
       <aside class="sidebar-rail">
         <RelatedQuestionsCard :questions="question.related" />
@@ -198,7 +200,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BellPlus, Check, CheckCircle2, ChevronRight, LogIn, Share2 } from 'lucide-vue-next'
+import { Check, CheckCircle2, ChevronRight, LogIn, Share2 } from 'lucide-vue-next'
 import AnswerEditor from '@/components/questions/AnswerEditor.vue'
 import AnswerItem from '@/components/questions/AnswerItem.vue'
 import CommentList from '@/components/questions/CommentList.vue'
@@ -226,11 +228,18 @@ const toastStore = useToastStore()
 const voteBusy = ref(false)
 const bookmarkBusy = ref(false)
 const submittingAnswer = ref(false)
-const following = ref(false)
+const questionCommentBusy = ref(false)
+const answerCommentBusyId = ref<number | null>(null)
 const answerSort = ref<'votes' | 'newest'>('votes')
 const editorRef = ref<{ reset: () => void } | null>(null)
 
 const question = computed(() => store.question)
+const canAcceptAnswers = computed(() => {
+  if (!sessionStore.user || !question.value) {
+    return false
+  }
+  return sessionStore.isAdmin || sessionStore.user.id === question.value.author.id
+})
 const loginLink = computed(() => ({
   name: 'login',
   query: { redirect: route.fullPath },
@@ -305,6 +314,58 @@ async function handleAnswerVote(answerId: number, value: -1 | 1): Promise<void> 
   }
 }
 
+async function handleAcceptAnswer(answerId: number): Promise<void> {
+  if (!requireLogin('登录后才能采纳回答')) {
+    return
+  }
+  try {
+    const result = await store.acceptAnswer(answerId)
+    if (result) {
+      toastStore.success(result.accepted ? '已采纳该回答' : '已取消采纳')
+    }
+  } catch (cause) {
+    toastStore.error(getErrorMessage(cause))
+  }
+}
+
+async function handleQuestionComment(body: string, onSuccess: () => void): Promise<void> {
+  if (questionCommentBusy.value || !requireLogin('登录后才能发表评论')) {
+    return
+  }
+  questionCommentBusy.value = true
+  try {
+    await store.addQuestionComment(body)
+    onSuccess()
+    toastStore.success('评论已发布')
+  } catch (cause) {
+    toastStore.error(getErrorMessage(cause))
+  } finally {
+    questionCommentBusy.value = false
+  }
+}
+
+async function handleAnswerComment(
+  answerId: number,
+  body: string,
+  onSuccess: () => void,
+): Promise<void> {
+  if (answerCommentBusyId.value !== null || !requireLogin('登录后才能发表评论')) {
+    return
+  }
+  answerCommentBusyId.value = answerId
+  try {
+    await store.addAnswerComment(answerId, body)
+    onSuccess()
+    toastStore.success('评论已发布')
+  } catch (cause) {
+    toastStore.error(getErrorMessage(cause))
+  } finally {
+    if (answerCommentBusyId.value === answerId) {
+      answerCommentBusyId.value = null
+    }
+  }
+}
+
 async function handleSubmitAnswer(body: string): Promise<void> {
   if (submittingAnswer.value || !requireLogin('登录后才能回答问题')) {
     return
@@ -330,21 +391,12 @@ async function shareQuestion(): Promise<void> {
   }
 }
 
-function toggleFollow(): void {
-  if (!requireLogin('登录后才能关注问题')) {
-    return
-  }
-  following.value = !following.value
-  toastStore.info(following.value ? '已关注这个问题' : '已取消关注')
-}
-
 watch(
   () => route.params.id,
   (value) => {
     const id = Number(value)
     if (Number.isFinite(id) && id > 0) {
       answerSort.value = 'votes'
-      following.value = false
       loadQuestion(id)
     }
   },

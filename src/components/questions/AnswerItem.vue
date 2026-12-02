@@ -5,17 +5,36 @@
         <QuestionVoteControl
           :score="answer.score"
           :vote="answer.viewerVote"
+          :disabled="voting"
           @vote="$emit('vote', answer.id, $event)"
         />
-        <span v-if="answer.accepted" class="accepted-mark" title="已采纳" aria-label="已采纳">
+        <button
+          v-if="canAccept"
+          class="accept-button"
+          :class="{ accepted: answer.accepted }"
+          type="button"
+          :disabled="accepting"
+          :aria-pressed="answer.accepted"
+          :title="answer.accepted ? '取消采纳这个回答' : '采纳这个回答'"
+          :aria-label="answer.accepted ? '取消采纳这个回答' : '采纳这个回答'"
+          @click="$emit('accept', answer.id)"
+        >
+          <Check :size="16" :stroke-width="2.6" />
+        </button>
+        <span v-else-if="answer.accepted" class="accepted-mark" title="已采纳" aria-label="已采纳">
           <Check :size="16" :stroke-width="2.6" />
         </span>
       </div>
 
       <div class="answer-main">
-        <MarkdownRenderer :source="answer.body" />
+        <MarkdownRenderer :source="answer.body" demote-headings />
 
-        <CommentList v-if="answer.comments.length" :comments="answer.comments" />
+        <CommentList
+          :comments="answer.comments"
+          :can-comment="canComment"
+          :submitting="commenting"
+          @submit="(body, onSuccess) => $emit('comment', answer.id, body, onSuccess)"
+        />
 
         <div class="answer-actions">
           <button class="text-link answer-share" type="button" @click="shareAnswer">分享</button>
@@ -54,12 +73,28 @@ import { copyText } from '@/utils/clipboard'
 import { formatCompact, formatDateTime, formatRelativeTime } from '@/utils/format'
 import { useToastStore } from '@/stores/toast'
 
-const props = defineProps<{
-  answer: Answer
-}>()
+const props = withDefaults(
+  defineProps<{
+    answer: Answer
+    voting?: boolean
+    canAccept?: boolean
+    accepting?: boolean
+    canComment?: boolean
+    commenting?: boolean
+  }>(),
+  {
+    voting: false,
+    canAccept: false,
+    accepting: false,
+    canComment: false,
+    commenting: false,
+  },
+)
 
 defineEmits<{
   vote: [answerId: number, value: -1 | 1]
+  accept: [answerId: number]
+  comment: [answerId: number, body: string, onSuccess: () => void]
 }>()
 
 const toastStore = useToastStore()
@@ -100,14 +135,32 @@ async function shareAnswer(): Promise<void> {
   gap: 8px;
 }
 
-.accepted-mark {
+.accepted-mark,
+.accept-button {
   display: inline-flex;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #b7d8c4;
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-faint);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.accept-button:hover:not(:disabled) {
+  border-color: var(--accepted);
+  background: var(--accepted-bg);
+  color: var(--accepted);
+}
+
+.accepted-mark,
+.accept-button.accepted {
+  border-color: var(--accepted);
   background: var(--accepted-bg);
   color: var(--accepted);
 }

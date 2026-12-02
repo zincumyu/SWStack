@@ -1,10 +1,13 @@
 import { request } from './http'
 import type {
+  AcceptAnswerResult,
   Answer,
   BookmarkResult,
   CreateAnswerInput,
+  CreateCommentInput,
   CreateQuestionInput,
   PageResult,
+  QuestionComment,
   QuestionDetail,
   QuestionQuery,
   QuestionSummary,
@@ -15,6 +18,13 @@ export const questionApi = {
   list(query: QuestionQuery) {
     return request<PageResult<QuestionSummary>>({
       url: '/questions',
+      params: { ...query },
+    })
+  },
+
+  bookmarks(query: { page?: number; pageSize?: number } = {}) {
+    return request<PageResult<QuestionSummary>>({
+      url: '/me/bookmarks',
       params: { ...query },
     })
   },
@@ -52,6 +62,29 @@ export const questionApi = {
       url: `/answers/${id}/vote`,
       method: 'POST',
       data: { value },
+    })
+  },
+
+  acceptAnswer(id: number) {
+    return request<AcceptAnswerResult>({
+      url: `/answers/${id}/accept`,
+      method: 'POST',
+    })
+  },
+
+  createComment(questionId: number, input: CreateCommentInput) {
+    return request<QuestionComment>({
+      url: `/questions/${questionId}/comments`,
+      method: 'POST',
+      data: input,
+    })
+  },
+
+  createAnswerComment(answerId: number, input: CreateCommentInput) {
+    return request<QuestionComment>({
+      url: `/answers/${answerId}/comments`,
+      method: 'POST',
+      data: input,
     })
   },
 

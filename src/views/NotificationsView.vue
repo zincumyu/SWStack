@@ -186,6 +186,8 @@ const TYPE_META: Record<NotificationType, { label: string; icon: Component }> = 
   column_access_revoked: { label: '专栏权限', icon: ShieldOff },
   column_unpublished: { label: '专栏管理', icon: EyeOff },
   question_answered: { label: '问答', icon: MessageSquare },
+  answer_accepted: { label: '采纳回答', icon: CheckCircle2 },
+  comment_received: { label: '评论', icon: MessageSquare },
   project_application_received: { label: '组队申请', icon: UserPlus },
   project_application_accepted: { label: '组队申请', icon: UserCheck },
   project_application_rejected: { label: '组队申请', icon: UserX },

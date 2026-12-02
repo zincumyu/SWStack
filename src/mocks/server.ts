@@ -1,4 +1,5 @@
 import type {
+  AcceptAnswerResult,
   AccountStatus,
   AdminColumn,
   AdminColumnDetail,
@@ -33,6 +34,7 @@ import type {
   ColumnSummary,
   CommunityOverview,
   CreateAnswerInput,
+  CreateCommentInput,
   CreateQuestionInput,
   FollowResult,
   FollowStatus,
@@ -62,6 +64,7 @@ import type {
   ProjectUpdateDeleteResult,
   ProjectUpdateInput,
   ProjectUpdatesWorkspace,
+  QuestionComment,
   QuestionDetail,
   QuestionSort,
   QuestionSummary,
@@ -702,6 +705,14 @@ type ViewerVote = -1 | 0 | 1
 let nextQuestionId = Math.max(0, ...questions.map((item) => item.id)) + 1
 let nextAnswerId =
   Math.max(0, ...questions.flatMap((item) => item.answersList.map((answer) => answer.id))) + 1
+let nextCommentId =
+  Math.max(
+    0,
+    ...questions.flatMap((item) => [
+      ...item.comments.map((comment) => comment.id),
+      ...item.answersList.flatMap((answer) => answer.comments.map((comment) => comment.id)),
+    ]),
+  ) + 1
 const questionVotesByUser = new Map<number, Map<number, ViewerVote>>()
 const bookmarksByUser = new Map<number, Set<number>>()
 const answerVotesByUser = new Map<number, Map<number, ViewerVote>>()
@@ -937,6 +948,130 @@ const handlers = {
     answer.score += nextVote - previousVote
     setAnswerVoteFor(user.id, answer.id, nextVote)
     return { score: answer.score, viewerVote: nextVote }
+  },
+
+  async 'POST /answers/:id/accept'(
+    _config: ApiRequestConfig,
+    id: number,
+  ): Promise<AcceptAnswerResult> {
+    const user = requireSessionUser()
+    const parent = questions.find(
+      (record) =>
+        getQuestionStatus(record.id) === 'published' &&
+        record.answersList.some((answer) => answer.id === id),
+    )
+    const answer = parent?.answersList.find((item) => item.id === id)
+    if (!parent || !answer) {
+      throw new ApiError('没有找到这个回答', 404)
+    }
+    if (parent.author.id !== user.id && getUserRole(user.id) !== 'admin') {
+      throw new ApiError('只有提问者或管理员可以采纳回答', 403)
+    }
+
+    const nextAccepted = !answer.accepted
+    for (const item of parent.answersList) {
+      item.accepted = item.id === answer.id ? nextAccepted : false
+    }
+    parent.lastActivityAt = new Date().toISOString()
+
+    if (nextAccepted && answer.author.id !== user.id) {
+      notifyUser(answer.author.id, {
+        type: 'answer_accepted',
+        title: '你的回答已被采纳',
+        body: `${user.name} 采纳了你在问题「${parent.title}」中的回答.`,
+        link: `/questions/${parent.id}#answer-${answer.id}`,
+      })
+    }
+
+    return {
+      answerId: answer.id,
+      accepted: nextAccepted,
+      hasAcceptedAnswer: parent.answersList.some((item) => item.accepted),
+    }
+  },
+
+  async 'POST /questions/:id/comments'(
+    config: ApiRequestConfig,
+    id: number,
+  ): Promise<QuestionComment> {
+    const author = requireSessionUser()
+    const record = findPublicQuestion(id)
+    const body = readString((config.data as CreateCommentInput | undefined)?.body)
+    if (body.length < 5 || body.length > 600) {
+      throw new ApiError('评论长度需在 5 到 600 个字符之间', 422)
+    }
+    const comment: QuestionComment = {
+      id: nextCommentId++,
+      body,
+      author: clone(author),
+      createdAt: new Date().toISOString(),
+    }
+    record.comments.push(comment)
+    record.lastActivityAt = comment.createdAt
+    if (record.author.id !== author.id) {
+      notifyUser(record.author.id, {
+        type: 'comment_received',
+        title: '你的问题收到新评论',
+        body: `${author.name} 评论了你的问题: ${record.title}.`,
+        link: `/questions/${record.id}`,
+      })
+    }
+    return clone(comment)
+  },
+
+  async 'POST /answers/:id/comments'(
+    config: ApiRequestConfig,
+    id: number,
+  ): Promise<QuestionComment> {
+    const author = requireSessionUser()
+    const parent = questions.find(
+      (record) =>
+        getQuestionStatus(record.id) === 'published' &&
+        record.answersList.some((answer) => answer.id === id),
+    )
+    const answer = parent?.answersList.find((item) => item.id === id)
+    if (!parent || !answer) {
+      throw new ApiError('没有找到这个回答', 404)
+    }
+    const body = readString((config.data as CreateCommentInput | undefined)?.body)
+    if (body.length < 5 || body.length > 600) {
+      throw new ApiError('评论长度需在 5 到 600 个字符之间', 422)
+    }
+    const comment: QuestionComment = {
+      id: nextCommentId++,
+      body,
+      author: clone(author),
+      createdAt: new Date().toISOString(),
+    }
+    answer.comments.push(comment)
+    parent.lastActivityAt = comment.createdAt
+    if (answer.author.id !== author.id) {
+      notifyUser(answer.author.id, {
+        type: 'comment_received',
+        title: '你的回答收到新评论',
+        body: `${author.name} 评论了你在「${parent.title}」中的回答.`,
+        link: `/questions/${parent.id}#answer-${answer.id}`,
+      })
+    }
+    return clone(comment)
+  },
+
+  async 'GET /me/bookmarks'(config: ApiRequestConfig): Promise<PageResult<QuestionSummary>> {
+    const user = requireSessionUser()
+    const page = Math.max(1, readNumber(config.params?.page, 1))
+    const pageSize = Math.min(30, Math.max(1, readNumber(config.params?.pageSize, 12)))
+    const savedIds = bookmarksByUser.get(user.id) ?? new Set<number>()
+    const matched = questions
+      .filter((record) => savedIds.has(record.id) && getQuestionStatus(record.id) === 'published')
+      .sort((a, b) => new Date(b.lastActivityAt).getTime() - new Date(a.lastActivityAt).getTime())
+    const total = matched.length
+    const start = (page - 1) * pageSize
+    return {
+      items: clone(matched.slice(start, start + pageSize).map(toQuestionSummary)),
+      total,
+      page,
+      pageSize,
+    }
   },
 
   async 'GET /tags'(): Promise<Tag[]> {
@@ -1409,6 +1544,7 @@ const handlers = {
     id: number,
   ): Promise<ProjectApplication> {
     const user = requireSessionUser()
+    requireProjectBoard()
     const seed = projectSeeds.find((item) => item.id === id)
     if (!seed || !isProjectPublic(seed)) {
       throw new ApiError('没有找到这个项目', 404)
@@ -2255,10 +2391,25 @@ export async function mockRequest<T>(config: ApiRequestConfig): Promise<T> {
       key: 'POST /questions/:id/answers',
       extract: (m) => Number(m[1]),
     },
+    {
+      pattern: /^\/questions\/(\d+)\/comments$/,
+      key: 'POST /questions/:id/comments',
+      extract: (m) => Number(m[1]),
+    },
     { pattern: /^\/questions\/(\d+)$/, key: 'GET /questions/:id', extract: (m) => Number(m[1]) },
     {
       pattern: /^\/answers\/(\d+)\/vote$/,
       key: 'POST /answers/:id/vote',
+      extract: (m) => Number(m[1]),
+    },
+    {
+      pattern: /^\/answers\/(\d+)\/accept$/,
+      key: 'POST /answers/:id/accept',
+      extract: (m) => Number(m[1]),
+    },
+    {
+      pattern: /^\/answers\/(\d+)\/comments$/,
+      key: 'POST /answers/:id/comments',
       extract: (m) => Number(m[1]),
     },
     {
